@@ -77,3 +77,7 @@ crashlytics-build.properties
 # Graphify çıktıları (yeniden üretilebilir)
 graphify-out/
 .graphify_*
+
+# Kişisel Claude ayarları
+.claude/settings.local.json
+CLAUDE.local.md
