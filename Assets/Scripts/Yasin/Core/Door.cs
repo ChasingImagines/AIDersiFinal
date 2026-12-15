@@ -1,53 +1,42 @@
 using UnityEngine;
 using UnityEngine.AI;
-using AIDersiFinal.Player;
 
-namespace AIDersiFinal.Core
+// E ile açılıp kapanan kapı (Hafta 6). Kapalıyken NavMeshObstacle yolu oyar, böylece NavMesh rotayı yeniden hesaplar.
+public class Door : MonoBehaviour, IInteractable
 {
-    /// <summary>
-    /// E ile açılıp kapanan kapı. Kapalıyken NavMeshObstacle yolu oyar, böylece
-    /// NavMesh rotayı yeniden hesaplar (Görev 1).
-    /// </summary>
-    public class Door : MonoBehaviour, IInteractable
+    public Transform leaf;                  // dönen kanat
+    public NavMeshObstacle obstacle;
+    public Collider blocker;                // kapalıyken oyuncuyu durdurur
+    public bool locked;
+    public bool startOpen;
+    public float openAngle = 90f;
+    public float openSpeed = 4f;
+
+    public bool IsOpen { get; private set; }
+    public bool CanInteract => !locked;
+
+    Quaternion closedRotation, openRotation;
+
+    void Awake()
     {
-        [SerializeField] Transform leaf;
-        [SerializeField] NavMeshObstacle obstacle;
-        [SerializeField] Collider blocker;
-        [SerializeField] bool locked;
-        [SerializeField] bool startOpen;
-        [SerializeField] float openAngle = 90f;
-        [SerializeField] float openSpeed = 4f;
+        closedRotation = leaf.localRotation;
+        openRotation = closedRotation * Quaternion.Euler(0f, openAngle, 0f);
+        SetOpen(startOpen);
+        leaf.localRotation = IsOpen ? openRotation : closedRotation;
+    }
 
-        public bool IsOpen { get; private set; }
-        public string Prompt => locked ? "Kilitli" : IsOpen ? "Kapat (E)" : "Aç (E)";
-        public bool CanInteract => !locked;
+    void Update()
+    {
+        float t = 1f - Mathf.Exp(-openSpeed * Time.deltaTime);      // kare hızından bağımsız yumuşatma
+        leaf.localRotation = Quaternion.Slerp(leaf.localRotation, IsOpen ? openRotation : closedRotation, t);
+    }
 
-        Quaternion closedRot, openRot;
+    public void Interact(GameObject who) => SetOpen(!IsOpen);
 
-        void Awake()
-        {
-            if (leaf == null) leaf = transform;
-            closedRot = leaf.localRotation;
-            openRot = closedRot * Quaternion.Euler(0, openAngle, 0);
-            SetOpen(startOpen, true);
-        }
-
-        void Update()
-        {
-            var target = IsOpen ? openRot : closedRot;
-            leaf.localRotation = Quaternion.Slerp(leaf.localRotation, target, openSpeed * Time.deltaTime);
-        }
-
-        public void Interact(GameObject who) => SetOpen(!IsOpen);
-        public void Unlock() => locked = false;
-        public void Lock() => locked = true;
-
-        public void SetOpen(bool open, bool instant = false)
-        {
-            IsOpen = open;
-            if (obstacle) obstacle.enabled = !open;
-            if (blocker) blocker.enabled = !open;
-            if (instant && leaf) leaf.localRotation = open ? openRot : closedRot;
-        }
+    public void SetOpen(bool open)
+    {
+        IsOpen = open;
+        obstacle.enabled = !open;           // kapalıyken NavMesh'te delik açar
+        blocker.enabled = !open;
     }
 }

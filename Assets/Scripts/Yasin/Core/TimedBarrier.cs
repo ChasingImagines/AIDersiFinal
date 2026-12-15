@@ -1,40 +1,35 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace AIDersiFinal.Core
+// Belirli aralıklarla açılıp kapanan bariyer (Oda 1). Kapalıyken NavMeshObstacle yolu oyar;
+// açılınca rota yeniden hesaplanır. Geçiş anını oyuncu seçer.
+public class TimedBarrier : MonoBehaviour
 {
-    /// <summary>
-    /// Belirli aralıklarla açılıp kapanan bariyer (Oda 1). Kapalıyken NavMeshObstacle yolu oyar,
-    /// açıkken rota yeniden hesaplanır. Geçiş anını oyuncu seçer.
-    /// </summary>
-    public class TimedBarrier : MonoBehaviour
+    public float closedSeconds = 3f;
+    public float openSeconds = 2f;
+    public NavMeshObstacle obstacle;
+    public Collider blocker;
+    public Renderer visual;
+    public Color closedColor = Color.red;
+    public Color openColor = Color.green;
+
+    public bool IsClosed { get; private set; }
+    float timer;
+
+    void Start() => Set(true);
+
+    void Update()
     {
-        [SerializeField] float closedSeconds = 3f;
-        [SerializeField] float openSeconds = 2f;
-        [SerializeField] NavMeshObstacle obstacle;
-        [SerializeField] Collider blocker;
-        [SerializeField] Renderer visual;
-        [SerializeField] Color closedColor = Color.red;
-        [SerializeField] Color openColor = Color.green;
+        timer += Time.deltaTime;
+        if (timer >= (IsClosed ? closedSeconds : openSeconds)) Set(!IsClosed);
+    }
 
-        public bool IsClosed { get; private set; }
-        float timer;
-
-        void Start() => Set(true);
-
-        void Update()
-        {
-            timer += Time.deltaTime;
-            if (timer >= (IsClosed ? closedSeconds : openSeconds)) Set(!IsClosed);
-        }
-
-        void Set(bool closed)
-        {
-            IsClosed = closed;
-            timer = 0f;
-            if (obstacle) obstacle.enabled = closed;
-            if (blocker) blocker.enabled = closed;
-            if (visual) visual.material.color = closed ? closedColor : openColor;
-        }
+    void Set(bool closed)
+    {
+        IsClosed = closed;
+        timer = 0f;
+        obstacle.enabled = closed;
+        blocker.enabled = closed;
+        visual.material.color = closed ? closedColor : openColor;
     }
 }

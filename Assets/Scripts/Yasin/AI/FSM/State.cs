@@ -1,11 +1,8 @@
-namespace AIDersiFinal.AI.FSM
+// Karar katmanı: State deseni (Hafta 7). T, durumun sahibi olan sınıftır (bekçi için Guard).
+public abstract class State<T>
 {
-    /// <summary>State deseni: her durumun Enter / Execute / Exit metodu vardır.</summary>
-    public abstract class State<T>
-    {
-        public virtual string Name => GetType().Name;
-        public virtual void Enter(T owner) { }
-        public abstract void Execute(T owner);
-        public virtual void Exit(T owner) { }
-    }
+    public virtual string Name => GetType().Name;
+    public virtual void Enter(T owner) { }          // duruma girerken bir kez
+    public abstract void Execute(T owner);          // durumdayken her karede
+    public virtual void Exit(T owner) { }           // durumdan çıkarken bir kez
 }

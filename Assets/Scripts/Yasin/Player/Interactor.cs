@@ -1,48 +1,43 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace AIDersiFinal.Player
+// E (Interact) ile etkileşilebilen nesneler bunu uygular (kapı, şalter, konsol...).
+public interface IInteractable
 {
-    public interface IInteractable
+    bool CanInteract { get; }
+    void Interact(GameObject who);
+}
+
+// E tuşuna basınca menzildeki en yakın IInteractable'ı çalıştırır.
+public class Interactor : MonoBehaviour
+{
+    public InputActionAsset actions;
+    public float range = 2f;
+
+    InputAction interact;
+    readonly Collider[] hits = new Collider[16];
+
+    void Awake() => interact = actions.FindActionMap("Player", true).FindAction("Interact", true);
+
+    void Update()
     {
-        string Prompt { get; }
-        bool CanInteract { get; }
-        void Interact(GameObject who);
+        if (!interact.WasPressedThisFrame()) return;
+        IInteractable target = FindNearest();
+        if (target != null) target.Interact(gameObject);
     }
 
-    /// <summary>E (Interact) tuşuna basınca menzildeki en yakın IInteractable'ı çalıştırır.</summary>
-    public class Interactor : MonoBehaviour
+    IInteractable FindNearest()
     {
-        [SerializeField] InputActionAsset actions;
-        [SerializeField] float range = 2f;
-        [SerializeField] LayerMask mask = ~0;
-
-        public IInteractable Current { get; private set; }
-
-        InputAction interact;
-        readonly Collider[] hits = new Collider[16];
-
-        void Awake() => interact = actions.FindActionMap("Player", true).FindAction("Interact", true);
-
-        void Update()
+        int count = Physics.OverlapSphereNonAlloc(transform.position, range, hits);
+        IInteractable best = null;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < count; i++)
         {
-            Current = FindNearest();
-            if (Current != null && interact.WasPressedThisFrame()) Current.Interact(gameObject);
+            IInteractable candidate = hits[i].GetComponentInParent<IInteractable>();
+            if (candidate == null || !candidate.CanInteract) continue;
+            float d = (hits[i].transform.position - transform.position).sqrMagnitude;
+            if (d < bestDistance) { bestDistance = d; best = candidate; }
         }
-
-        IInteractable FindNearest()
-        {
-            int n = Physics.OverlapSphereNonAlloc(transform.position, range, hits, mask, QueryTriggerInteraction.Collide);
-            IInteractable best = null;
-            float bestD = float.MaxValue;
-            for (int i = 0; i < n; i++)
-            {
-                var it = hits[i].GetComponentInParent<IInteractable>();
-                if (it == null || !it.CanInteract) continue;
-                float d = (hits[i].transform.position - transform.position).sqrMagnitude;
-                if (d < bestD) { bestD = d; best = it; }
-            }
-            return best;
-        }
+        return best;
     }
 }
