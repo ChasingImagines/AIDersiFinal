@@ -25,6 +25,8 @@ public class VisionConeView : MonoBehaviour
 
     void LateUpdate()
     {
+        line.enabled = DebugView.Visible;           // yalnızca F1 açıkken görünür
+        if (!line.enabled) return;
         Vector3 origin = transform.position + Vector3.up * 0.1f;
         line.SetPosition(0, origin);
         for (int i = 0; i <= arcSegments; i++)

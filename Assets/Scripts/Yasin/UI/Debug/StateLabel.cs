@@ -23,5 +23,9 @@ public class StateLabel : MonoBehaviour
         mesh.color = color;
     }
 
-    void LateUpdate() => transform.rotation = Camera.main.transform.rotation;
+    void LateUpdate()
+    {
+        GetComponent<MeshRenderer>().enabled = DebugView.Visible;      // yalnızca F1 açıkken görünür
+        transform.rotation = Camera.main.transform.rotation;
+    }
 }
