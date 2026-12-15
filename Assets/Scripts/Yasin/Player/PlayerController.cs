@@ -19,6 +19,9 @@ namespace AIDersiFinal.Player
         [SerializeField] float sneakSpeed = 2f;
         [SerializeField] float turnSpeed = 720f;
         [SerializeField] float gravity = -20f;
+        [Header("Eğilme")]
+        [SerializeField] float crouchHeight = 1.2f;
+        [SerializeField] float crouchTransitionSpeed = 6f;
 
         public MoveMode Mode { get; private set; }
         public Vector3 Velocity { get; private set; }
@@ -26,11 +29,13 @@ namespace AIDersiFinal.Player
         CharacterController cc;
         InputAction move, sprint, crouch;
         float verticalVelocity;
+        float standHeight;
         Transform cam;
 
         void Awake()
         {
             cc = GetComponent<CharacterController>();
+            standHeight = cc.height;
             var map = actions.FindActionMap("Player", true);
             move = map.FindAction("Move", true);
             sprint = map.FindAction("Sprint", true);
@@ -62,6 +67,11 @@ namespace AIDersiFinal.Player
                 MoveMode.Walk => walkSpeed,
                 _ => 0f
             };
+
+            // Sessiz yürürken gövde alçalır; ayaklar yerde kalır
+            float targetH = Mode == MoveMode.Sneak ? crouchHeight : standHeight;
+            cc.height = Mathf.MoveTowards(cc.height, targetH, crouchTransitionSpeed * Time.deltaTime);
+            cc.center = new Vector3(0f, -(standHeight - cc.height) * 0.5f, 0f);
 
             verticalVelocity = cc.isGrounded ? -1f : verticalVelocity + gravity * Time.deltaTime;
             Vector3 horizontal = dir * speed;
