@@ -1,4 +1,5 @@
 using UnityEngine;
+using AIDersiFinal.AI.Perception;
 
 namespace AIDersiFinal.Player
 {
@@ -7,7 +8,7 @@ namespace AIDersiFinal.Player
     /// Koşarken büyük, yürürken küçük, sessiz yürürken ve dururken sıfırdır.
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
-    public class PlayerNoise : MonoBehaviour
+    public class PlayerNoise : MonoBehaviour, ISoundSource
     {
         [SerializeField] float sprintRadius = 10f;
         [SerializeField] float walkRadius = 3f;
@@ -15,6 +16,11 @@ namespace AIDersiFinal.Player
 
         PlayerController pc;
         void Awake() => pc = GetComponent<PlayerController>();
+        void OnEnable() => NoiseRegistry.Register(this);
+        void OnDisable() => NoiseRegistry.Unregister(this);
+
+        public Vector3 Position => transform.position;
+        public float Radius => CurrentRadius;
 
         public float CurrentRadius => pc.Mode switch
         {

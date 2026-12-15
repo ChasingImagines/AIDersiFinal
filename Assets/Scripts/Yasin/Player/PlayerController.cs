@@ -22,7 +22,11 @@ namespace AIDersiFinal.Player
         [Header("Eğilme")]
         [SerializeField] float crouchHeight = 1.2f;
         [SerializeField] float crouchTransitionSpeed = 6f;
+        [Header("Ses")]
+        [Tooltip("Bu hızın altı 'duruyor' sayılır (duvara itmek ses çıkarmaz)")]
+        [SerializeField] float minMoveSpeed = 0.3f;
 
+        /// <summary>Gözlenen mod: tuşa basılsa bile gerçekte hareket edilmiyorsa Idle.</summary>
         public MoveMode Mode { get; private set; }
         public Vector3 Velocity { get; private set; }
 
@@ -30,6 +34,7 @@ namespace AIDersiFinal.Player
         InputAction move, sprint, crouch;
         float verticalVelocity;
         float standHeight;
+        MoveMode intent;
         Transform cam;
 
         void Awake()
@@ -55,12 +60,12 @@ namespace AIDersiFinal.Player
             bool moving = dir.sqrMagnitude > 0.01f;
 
             // Ctrl sessiz yürüme, Shift koşma (sessiz yürüme öncelikli)
-            if (!moving) Mode = MoveMode.Idle;
-            else if (crouch.IsPressed()) Mode = MoveMode.Sneak;
-            else if (sprint.IsPressed()) Mode = MoveMode.Sprint;
-            else Mode = MoveMode.Walk;
+            if (!moving) intent = MoveMode.Idle;
+            else if (crouch.IsPressed()) intent = MoveMode.Sneak;
+            else if (sprint.IsPressed()) intent = MoveMode.Sprint;
+            else intent = MoveMode.Walk;
 
-            float speed = Mode switch
+            float speed = intent switch
             {
                 MoveMode.Sprint => sprintSpeed,
                 MoveMode.Sneak => sneakSpeed,
@@ -69,14 +74,19 @@ namespace AIDersiFinal.Player
             };
 
             // Sessiz yürürken gövde alçalır; ayaklar yerde kalır
-            float targetH = Mode == MoveMode.Sneak ? crouchHeight : standHeight;
+            float targetH = intent == MoveMode.Sneak ? crouchHeight : standHeight;
             cc.height = Mathf.MoveTowards(cc.height, targetH, crouchTransitionSpeed * Time.deltaTime);
             cc.center = new Vector3(0f, -(standHeight - cc.height) * 0.5f, 0f);
 
             verticalVelocity = cc.isGrounded ? -1f : verticalVelocity + gravity * Time.deltaTime;
             Vector3 horizontal = dir * speed;
             cc.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
-            Velocity = horizontal;
+
+            // Gerçekte hareket edilmediyse (duvara itme, durma) ses çıkmaz
+            Vector3 actual = cc.velocity;
+            actual.y = 0f;
+            Velocity = actual;
+            Mode = actual.magnitude < minMoveSpeed ? MoveMode.Idle : intent;
 
             if (moving)
             {
