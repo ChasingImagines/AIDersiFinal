@@ -4,10 +4,20 @@ using UnityEngine;
 // Geçişler: Devriye -ses-> Şüphelen, her durum -görür-> Kovala (Global), Kovala -kaybeder-> Ara, Ara/Şüphelen -bitti-> Devriye.
 
 // Global durum: her karede, mevcut durumdan önce çalışır. Oyuncu görüldüyse her durumdan Kovala'ya geçer.
+// Oyuncu bekçinin odasından çıktıysa (başka odaya geçtiyse) bekçi belleği siler ve devriyesine döner.
 public class GuardGlobal : State<Guard>
 {
     public override void Execute(Guard g)
     {
+        if (!g.TargetInRoom())
+        {
+            if (!g.FSM.IsIn(g.patrol))
+            {
+                g.Vision.Forget();
+                g.FSM.ChangeState(g.patrol);
+            }
+            return;
+        }
         if (g.Vision.CanSeeTarget) g.FSM.ChangeState(g.chase);
     }
 }
@@ -31,7 +41,8 @@ public class GuardPatrol : State<Guard>
 
     public override void Execute(Guard g)
     {
-        if (g.Hearing.TryConsumeSound(out Vector3 pos)) { g.Suspect(pos); return; }
+        // Ses her durumda tüketilir; ama yalnızca oyuncu bu odadaysa şüphelenir
+        if (g.Hearing.TryConsumeSound(out Vector3 pos) && g.TargetInRoom()) { g.Suspect(pos); return; }
 
         if (!waiting)
         {

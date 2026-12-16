@@ -66,6 +66,9 @@ public class Guard : MonoBehaviour
         FSM.ChangeState(suspicious);
     }
 
+    // Oyuncu bu bekçinin odasında mı? (Değilse bekçi kovalamaz ve sesi dinlemez)
+    public bool TargetInRoom() => CheckpointManager.Instance.CurrentRoom == roomIndex;
+
     // NavMeshAgent hedefe vardı mı?
     public bool Arrived() => !Agent.pathPending && Agent.remainingDistance <= arriveDistance;
 
