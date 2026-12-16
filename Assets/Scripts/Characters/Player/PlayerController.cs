@@ -21,6 +21,7 @@ public class PlayerController : MonoBehaviour
     public float crouchTransitionSpeed = 6f;
 
     public MoveMode Mode { get; private set; }
+    [HideInInspector] public float speedMultiplier = 1f;   // zemin etkisi (ör. çamurda MudZone düşürür)
 
     CharacterController cc;
     InputAction move, sprint, crouch;
@@ -64,6 +65,7 @@ public class PlayerController : MonoBehaviour
         cc.center = new Vector3(0f, -(standHeight - cc.height) * 0.5f, 0f);
 
         verticalVelocity = cc.isGrounded ? -1f : verticalVelocity + gravity * Time.deltaTime;
+        speed *= speedMultiplier;
         cc.Move((direction * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
 
         // Gerçekten hareket edilmediyse ses çıkmaz

@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Kaçağın yöneldiği noktayı (saklanma noktası, oyuncunun tahmini konumu, dolaşma hedefi) çizgiyle gösterir.
-// Hata ayıklama içindir; yalnızca F1 açıkken görünür. Çizgi alt nesnede, Runaway üst nesnede durur (PathView gibi).
+// Kaçağın ya da dronun yöneldiği noktayı (saklanma noktası, dolaşma hedefi, rota noktası...) çizgiyle gösterir.
+// Hata ayıklama içindir; yalnızca F1 açıkken görünür. Çizgi alt nesnede, Runaway / SupportDrone üst nesnede durur (PathView gibi).
 [RequireComponent(typeof(LineRenderer))]
 public class SteeringTargetView : MonoBehaviour
 {
@@ -12,11 +12,13 @@ public class SteeringTargetView : MonoBehaviour
 
     LineRenderer line;
     Runaway runaway;
+    SupportDrone drone;
 
     void Awake()
     {
         line = GetComponent<LineRenderer>();
         runaway = GetComponentInParent<Runaway>();
+        drone = GetComponentInParent<SupportDrone>();
         line.useWorldSpace = true;
         line.positionCount = 2;
         line.widthMultiplier = width;
@@ -28,8 +30,8 @@ public class SteeringTargetView : MonoBehaviour
     {
         line.enabled = DebugView.Visible;
         if (!line.enabled) return;
-        Vector3 from = runaway.transform.position;
-        Vector3 to = runaway.Target;
+        Vector3 from = transform.parent.position;
+        Vector3 to = runaway != null ? runaway.Target : drone.Target;
         from.y = to.y = height;
         line.SetPosition(0, from);
         line.SetPosition(1, to);
