@@ -31,6 +31,14 @@ public class CheckpointManager : MonoBehaviour
         RoomChanged?.Invoke(index);
     }
 
+    // Oyuncu yeni bir odaya girdi: kayıt noktası o odaya ilerler (ışınlama yok)
+    public void ReachRoom(int index)
+    {
+        if (index == CurrentRoom) return;
+        CurrentRoom = index;
+        RoomChanged?.Invoke(index);
+    }
+
     // Oyuncu yakalandı ya da canı bitti
     public void FailRoom()
     {
