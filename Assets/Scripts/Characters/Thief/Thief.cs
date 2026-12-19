@@ -11,6 +11,7 @@ using UnityEngine.AI;
 // Hareket: NavMeshAgent ile eylemin yerine gider (bekçiler gibi), varınca eylemin süresi kadar uğraşır.
 //          Menfez bir NavMeshLink'tir; geçerken hırsız sürünür (görsel alçalır).
 // Oyuncu Oda 5'e girince başlar; oda sıfırlanınca başlangıç konumuna ve başlangıç durumuna döner.
+// Çekirdekle çıkışa varırsa (konsol kilitli değilken) kısa bir gecikmeyle CheckpointManager.FailRoom çağrılır.
 [RequireComponent(typeof(NavMeshAgent))]
 public class Thief : MonoBehaviour
 {
@@ -18,6 +19,7 @@ public class Thief : MonoBehaviour
     public string goalFact = "kacti";           // hedef: bu bilgi doğru olsun
     public float destinationSampleRadius = 2f;  // eylem yeri NavMesh dışındaysa bu yarıçapta en yakın nokta aranır (m)
     public float replanInterval = 1f;           // plan bulunamazsa bu aralıkla yeniden denenir (sn)
+    public float escapeFailDelay = 2f;          // çekirdekle kaçınca oda bu kadar sonra başa döner (oyuncu log'u görsün diye, sn)
 
     [Header("Algı")]
     public Door mainDoor;                       // ana kapı açık mı → kasaAcik
@@ -46,6 +48,9 @@ public class Thief : MonoBehaviour
     bool active;                                // oyuncu odaya girdi mi
     float actionTimer, replanTimer;
     string lastPlanText;
+    CoreConsole console;                        // kilitliyse kaçış odayı başa döndürmez (TakeCore'un konsolu)
+    bool escapePending;                         // kaçış görüldü, FailRoom bekleniyor (bir kaçışta tek tetik)
+    float escapeTimer;
 
     void Awake()
     {
@@ -56,6 +61,8 @@ public class Thief : MonoBehaviour
         startPosition = transform.position;
         startRotation = transform.rotation;
         if (visual != null) { visualPosition = visual.localPosition; visualScale = visual.localScale; }
+        TakeCore takeCore = GetComponent<TakeCore>();
+        if (takeCore != null) console = takeCore.console;
     }
 
     void Start()
@@ -84,6 +91,7 @@ public class Thief : MonoBehaviour
         Performing = false;
         GoalReached = false;
         VaultTampered = false;
+        escapePending = false;
         active = false;
         lastPlanText = null;
         agent.Warp(startPosition);
@@ -131,7 +139,7 @@ public class Thief : MonoBehaviour
             Sense();
             MakePlan("Oyuncu odaya girdi.");
         }
-        if (GoalReached) return;
+        if (GoalReached) { UpdateEscapeFail(); return; }
         Sense();
 
         GoapAction action = CurrentAction;
@@ -173,7 +181,25 @@ public class Thief : MonoBehaviour
         {
             GoalReached = true;
             Debug.Log("[Hırsız] Hedefe ulaştı: çekirdekle çıkışa vardı.");
+            // Kaybetme: çekirdek hırsızda ve konsol kilitli değilse, kısa bir gecikmeyle oda başa döner
+            if (HasCore && (console == null || !console.Locked))
+            {
+                escapePending = true;
+                escapeTimer = 0f;
+                Debug.Log($"[Oda 5] Hırsız çekirdekle kaçtı! Görev başarısız, oda {escapeFailDelay:0.#} sn sonra baştan başlıyor.");
+            }
         }
+    }
+
+    // Kaçıştan sonra bekleyip FailRoom çağırır. Bir kaçışta yalnızca bir kez (escapePending hemen düşer);
+    // bu arada oda başka bir nedenle sıfırlanırsa ResetThief bekleyişi iptal eder.
+    void UpdateEscapeFail()
+    {
+        if (!escapePending) return;
+        escapeTimer += Time.deltaTime;
+        if (escapeTimer < escapeFailDelay) return;
+        escapePending = false;
+        if (CheckpointManager.Instance.CurrentRoom == roomIndex) CheckpointManager.Instance.FailRoom();
     }
 
     void MoveTo(Vector3 point)
