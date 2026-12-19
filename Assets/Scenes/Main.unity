@@ -5633,6 +5633,25 @@ MonoBehaviour:
   arriveSlowingRadius: 3
   waitDistance: 6
   resumeDistance: 4
+  guards:
+  - {fileID: 1444312898}
+  - {fileID: 1434913955}
+  hidingSpots:
+  - {fileID: 2133991067}
+  - {fileID: 102825986}
+  - {fileID: 1612476345}
+  - {fileID: 1939712442}
+  cautionDistance: 10
+  dangerDistance: 6
+  dangerExitMargin: 1
+  stealthDistance: 1.2
+  hideBoundaryDistance: 1.2
+  switchMargin: 2
+  stealthSpeed: 3
+  hideSpeed: 5
+  stealthHeight: 1.6
+  markHeight: 1.2
+  climbSpeed: 2
   feelerLength: 2
   feelerAngle: 35
   obstacleMask:

@@ -2,15 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Destek dronu (Aşama 3, Hafta 12): oyuncuya eşlik eder, rota varsa önden gider, oyuncu geride kalırsa bekler.
+// Bekçili odada (Oda 2) gizliliğe yardım eder: bekçi yakınken oyuncunun arkasında alçalır,
+// tehlike büyürse en uygun saklanma noktasına gidip orayı işaret eder.
 // Algı:    oyuncuya yatay uzaklık, oyuncuyu duvar arkasından görüp görmediği (son görülen konum),
-//          sıradaki rota noktasına uzaklık.
-// Karar:   birkaç if:  rota yok → Takip;  rota var → Rehber;  Rehber'de oyuncu çok geride → Bekle.
-// Hareket: Vehicle + Arrive (hedefe yavaşlayarak varır) + engelden kaçınma, ağırlıklı toplam.
-// Çarpıştırıcısı yoktur ve baş üstü yükseklikte uçar: oyuncuyu itemez, bekçilerin görüş ışınını kesmez.
+//          sıradaki rota noktasına uzaklık; en yakın bekçiye uzaklık, oyuncunun bekçiden saklı olup olmadığı
+//          (bekçinin gözünden oyuncuya ışın bir saklanma engeline çarpıyor mu), oyuncunun sessiz yürüyüp yürümediği.
+// Karar:   birkaç if, öncelik sırasıyla:
+//          bekçi çok yakın ve oyuncu açıkta → Saklan;  bekçi yakın ya da oyuncu sessiz yürüyor (açıktayken) → Sessiz;
+//          yoksa: rota yok → Takip;  rota var → Rehber;  Rehber'de oyuncu çok geride → Bekle.
+// Hareket: Vehicle + Arrive (hedefe yavaşlayarak varır) + engelden kaçınma, ağırlıklı toplam. Yükseklik yumuşakça değişir.
+// Çarpıştırıcısı yoktur: oyuncuyu itemez, bekçilerin görüş ışınını kesmez, NavMesh'i etkilemez.
 [RequireComponent(typeof(Vehicle))]
 public class SupportDrone : MonoBehaviour
 {
-    public enum Mode { Takip, Rehber, Bekle }
+    public enum Mode { Takip, Rehber, Bekle, Sessiz, Saklan }
 
     public Transform player;
     public StateLabel label;                    // F1 ile görünen durum yazısı (boş bırakılabilir)
@@ -32,6 +37,21 @@ public class SupportDrone : MonoBehaviour
     public float waitDistance = 6f;             // rehberlikte oyuncu bundan uzaksa bekler
     public float resumeDistance = 4f;           // beklerken oyuncu bundan yakına gelince devam eder
 
+    [Header("Gizlilik (bekçili odalar)")]
+    public Guard[] guards;                      // yalnızca oyuncunun bulunduğu odadakiler dikkate alınır
+    public Collider[] hidingSpots;              // saklanma engelleri (Oda 2'de Cover1-4)
+    public float cautionDistance = 10f;         // bekçi bundan yakınsa Sessiz (bekçinin görüş mesafesi kadar)
+    public float dangerDistance = 6f;           // bekçi bundan yakınsa ve oyuncu açıktaysa Saklan
+    public float dangerExitMargin = 1f;         // Saklan'dan çıkmak için bekçi dangerDistance + bu kadar uzaklaşmalı
+    public float stealthDistance = 1.2f;        // Sessiz: oyuncunun arkasında bu kadar uzakta durur
+    public float hideBoundaryDistance = 1.2f;   // saklanma noktası engelin kenarından bu kadar arkada
+    public float switchMargin = 2f;             // yeni engel en az bu kadar yakın değilse işaret ettiği engeli değiştirmez
+    public float stealthSpeed = 3f;
+    public float hideSpeed = 5f;
+    public float stealthHeight = 1.6f;          // Sessiz'deki uçuş yüksekliği
+    public float markHeight = 1.2f;             // saklanma noktasını işaret ederken yükseklik
+    public float climbSpeed = 2f;               // yükseklik değişim hızı (m/sn)
+
     [Header("Engelden kaçınma")]
     public float feelerLength = 2f;
     public float feelerAngle = 35f;
@@ -47,13 +67,21 @@ public class SupportDrone : MonoBehaviour
     public int WaypointCount => waypoints.Count;
     public float PlayerDistance { get; private set; }
     public bool SeesPlayer { get; private set; }
+    public float GuardDistance { get; private set; } = float.PositiveInfinity;  // oyuncuya en yakın bekçi
+    public bool PlayerHidden { get; private set; }
+    public Collider HideCover { get; private set; }   // işaret ettiği saklanma engeli
 
     Vehicle vehicle;
+    PlayerController playerController;
     readonly List<Vector3> waypoints = new List<Vector3>();
     Vector3 waitPoint;                           // beklemeye geçtiği yer
     Vector3 lastSeenPlayer;                      // oyuncuyu en son gördüğü konum (uçuş yüksekliğinde)
 
-    void Awake() => vehicle = GetComponent<Vehicle>();
+    void Awake()
+    {
+        vehicle = GetComponent<Vehicle>();
+        playerController = player.GetComponent<PlayerController>();
+    }
 
     void Start()
     {
@@ -78,7 +106,7 @@ public class SupportDrone : MonoBehaviour
         if (route != null)
             foreach (Transform point in route) waypoints.Add(point.position);
         WaypointIndex = 0;
-        SetMode(waypoints.Count > 0 ? Mode.Rehber : Mode.Takip);
+        SetMode(NormalMode());
     }
 
     // Tek bir hedef noktası göster (ör. kapı, reaktör)
@@ -92,6 +120,9 @@ public class SupportDrone : MonoBehaviour
 
     // Rehberliği bırak, oyuncuyu takip et
     public void ClearRoute() => SetRoute(null);
+
+    // Gizlilik bitince dönülecek durum: rota sürüyorsa Rehber, yoksa Takip
+    Mode NormalMode() => WaypointIndex < waypoints.Count ? Mode.Rehber : Mode.Takip;
 
     // ---- Oda olayları ----
 
@@ -109,6 +140,7 @@ public class SupportDrone : MonoBehaviour
         pos.y = flyHeight;
         vehicle.TeleportTo(pos, Quaternion.LookRotation(ahead));
         lastSeenPlayer = pos;
+        HideCover = null;
         SetRoute(route);
     }
 
@@ -118,7 +150,7 @@ public class SupportDrone : MonoBehaviour
 
     void FixedUpdate()
     {
-        // Algı
+        // Algı: oyuncu
         Vector3 fromPlayer = SteeringBehaviors.Flat(transform.position - player.position);
         PlayerDistance = fromPlayer.magnitude;
         // Uçuş yüksekliğinde oyuncuya ışın: yalnızca yüksek duvarlar keser (oyuncu bu yükseklikten kısadır)
@@ -126,7 +158,22 @@ public class SupportDrone : MonoBehaviour
         SeesPlayer = !Physics.Linecast(transform.position, playerAtHeight, obstacleMask, QueryTriggerInteraction.Ignore);
         if (SeesPlayer) lastSeenPlayer = playerAtHeight;
 
-        // Karar
+        // Algı: bekçi
+        Guard guard = NearestGuard();
+        PlayerHidden = guard != null && HiddenFrom(guard);
+        bool sneaking = playerController.Mode == PlayerController.MoveMode.Sneak;
+
+        // Karar: gizlilik önce gelir (yalnızca odada bekçi varken)
+        bool exposed = guard != null && !PlayerHidden;
+        float dangerLimit = CurrentMode == Mode.Saklan ? dangerDistance + dangerExitMargin : dangerDistance;
+        if (exposed && GuardDistance < dangerLimit) SetModeIfNew(Mode.Saklan);
+        else if (exposed && (GuardDistance < cautionDistance || sneaking)) SetModeIfNew(Mode.Sessiz);
+        else if (CurrentMode == Mode.Saklan || CurrentMode == Mode.Sessiz)
+        {
+            HideCover = null;
+            SetMode(NormalMode());              // tehlike bitti ya da oyuncu saklandı
+        }
+
         if (CurrentMode == Mode.Rehber && PlayerDistance > waitDistance) SetMode(Mode.Bekle);
         else if (CurrentMode == Mode.Bekle && PlayerDistance < resumeDistance) SetMode(Mode.Rehber);
 
@@ -137,8 +184,23 @@ public class SupportDrone : MonoBehaviour
             else ShowMode();
         }
 
-        // Hedef noktası
-        if (CurrentMode == Mode.Takip)
+        // Hedef noktası, hız ve yükseklik
+        float height = flyHeight;
+        if (CurrentMode == Mode.Saklan && ChooseHidingSpot(guard, out Vector3 spot))
+        {
+            Target = spot;                      // saklanma noktasının üstünde alçalıp işaret eder
+            vehicle.maxSpeed = hideSpeed;
+            height = markHeight;
+        }
+        else if (CurrentMode == Mode.Saklan || CurrentMode == Mode.Sessiz)
+        {
+            // Oyuncunun bekçiye göre arkası: bekçi → oyuncu yönünde, oyuncunun stealthDistance gerisi
+            Vector3 awayFromGuard = SteeringBehaviors.Flat(player.position - guard.transform.position).normalized;
+            Target = player.position + awayFromGuard * stealthDistance;
+            vehicle.maxSpeed = stealthSpeed;
+            height = stealthHeight;
+        }
+        else if (CurrentMode == Mode.Takip)
         {
             // Oyuncunun çevresinde, dronun bulunduğu taraftaki followDistance uzaklığındaki nokta:
             // oyuncunun üstüne ya da önüne kesmeden yanında kalır.
@@ -161,10 +223,66 @@ public class SupportDrone : MonoBehaviour
         Vector3 arrive = SteeringBehaviors.Arrive(vehicle, Target, arriveSlowingRadius);
         Vector3 avoid = SteeringBehaviors.ObstacleAvoidance(vehicle, feelerLength, feelerAngle, obstacleMask);
         vehicle.Force = arrive * arriveWeight + avoid * avoidanceWeight;
+
+        // Yükseklik: Vehicle yalnızca yatayda hareket ettirir, dikeyi burada yumuşakça değiştiririz
+        Vector3 pos = transform.position;
+        pos.y = Mathf.MoveTowards(pos.y, height, climbSpeed * Time.fixedDeltaTime);
+        transform.position = pos;
+    }
+
+    // Oyuncunun odasındaki, oyuncuya en yakın bekçi (yoksa null)
+    Guard NearestGuard()
+    {
+        Guard nearest = null;
+        GuardDistance = float.PositiveInfinity;
+        if (guards == null) return null;
+        int room = CheckpointManager.Instance.CurrentRoom;
+        foreach (Guard g in guards)
+        {
+            if (g == null || g.roomIndex != room) continue;
+            float d = SteeringBehaviors.Flat(g.transform.position - player.position).magnitude;
+            if (d < GuardDistance) { GuardDistance = d; nearest = g; }
+        }
+        return nearest;
+    }
+
+    // Bekçinin gözünden oyuncuya ışın bir saklanma engeline çarpıyorsa oyuncu saklıdır (Vision'daki görüş hattı gibi)
+    bool HiddenFrom(Guard g)
+    {
+        Vector3 eye = g.transform.position + Vector3.up * g.Vision.eyeHeight;
+        if (!Physics.Linecast(eye, player.position, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)) return false;
+        return System.Array.IndexOf(hidingSpots, hit.collider) >= 0;
+    }
+
+    // Bekçiye göre engelin arkasındaki noktalardan oyuncuya en yakın olanı (Hide'daki gibi).
+    // Bekçinin oyuncudan daha yakın olduğu noktalar elenir; işaret edilen engel switchMargin kadar avantajlıdır.
+    bool ChooseHidingSpot(Guard guard, out Vector3 spot)
+    {
+        spot = Vector3.zero;
+        Collider best = null;
+        float bestScore = float.PositiveInfinity;
+        if (hidingSpots == null) return false;
+        foreach (Collider c in hidingSpots)
+        {
+            if (c == null) continue;
+            Vector3 s = SteeringBehaviors.HidingSpot(c, guard.transform.position, hideBoundaryDistance);
+            float playerToSpot = SteeringBehaviors.Flat(s - player.position).magnitude;
+            float guardToSpot = SteeringBehaviors.Flat(s - guard.transform.position).magnitude;
+            if (guardToSpot < playerToSpot) continue;
+            float score = c == HideCover ? playerToSpot - switchMargin : playerToSpot;
+            if (score < bestScore) { bestScore = score; best = c; spot = s; }
+        }
+        if (best != HideCover) { HideCover = best; ShowMode(); }
+        return best != null;
     }
 
     bool ReachedWaypoint() =>
         SteeringBehaviors.Flat(waypoints[WaypointIndex] - transform.position).magnitude < waypointRadius;
+
+    void SetModeIfNew(Mode mode)
+    {
+        if (CurrentMode != mode) SetMode(mode);
+    }
 
     void SetMode(Mode mode)
     {
@@ -178,7 +296,9 @@ public class SupportDrone : MonoBehaviour
         if (label == null) return;
         if (CurrentMode == Mode.Takip) label.Show("Takip", Color.cyan);
         else if (CurrentMode == Mode.Rehber) label.Show($"Rehber {WaypointIndex + 1}/{waypoints.Count}", Color.green);
-        else label.Show("Bekle", Color.yellow);
+        else if (CurrentMode == Mode.Bekle) label.Show("Bekle", Color.yellow);
+        else if (CurrentMode == Mode.Sessiz) label.Show("Sessiz", new Color(0.7f, 0.5f, 1f));
+        else label.Show(HideCover != null ? $"Saklan → {HideCover.name}" : "Saklan", new Color(1f, 0.5f, 0.1f));
     }
 
     // F1: sol altta dronun durumu
@@ -186,9 +306,11 @@ public class SupportDrone : MonoBehaviour
     {
         if (!DebugView.Visible) return;
         string route = waypoints.Count > 0 ? $"{Mathf.Min(WaypointIndex + 1, waypoints.Count)}/{waypoints.Count}" : "yok";
-        GUI.Label(new Rect(20, Screen.height - 70, 420, 60),
+        string guard = float.IsPositiveInfinity(GuardDistance) ? "odada yok" : $"{GuardDistance:0.0} m (sessiz < {cautionDistance:0.#}, saklan < {dangerDistance:0.#})";
+        GUI.Label(new Rect(20, Screen.height - 90, 560, 80),
                   $"Dron: {CurrentMode}  |  rota noktası: {route}  |  oyuncuyu görüyor: {(SeesPlayer ? "evet" : "hayır")}\n" +
-                  $"Oyuncuya uzaklık: {PlayerDistance:0.0} m (bekle > {waitDistance:0.#}, devam < {resumeDistance:0.#})  |  hız: {vehicle.Velocity.magnitude:0.0}");
+                  $"Oyuncuya uzaklık: {PlayerDistance:0.0} m (bekle > {waitDistance:0.#}, devam < {resumeDistance:0.#})  |  hız: {vehicle.Velocity.magnitude:0.0}\n" +
+                  $"En yakın bekçi: {guard}  |  oyuncu saklı: {(PlayerHidden ? "evet" : "hayır")}");
     }
 
     // Scene görünümünde rotaları ve mesafe halkalarını çiz
