@@ -31,7 +31,7 @@ public class SteeringTargetView : MonoBehaviour
         line.enabled = DebugView.Visible;
         if (!line.enabled) return;
         Vector3 from = transform.parent.position;
-        Vector3 to = runaway != null ? runaway.Target : drone.Target;
+        Vector3 to = runaway != null ? runaway.Target : drone.LineTarget;
         from.y = to.y = height;
         line.SetPosition(0, from);
         line.SetPosition(1, to);

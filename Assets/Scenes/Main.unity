@@ -5652,6 +5652,15 @@ MonoBehaviour:
   stealthHeight: 1.6
   markHeight: 1.2
   climbSpeed: 2
+  runaway: {fileID: 1217996098}
+  interceptLead: 3
+  sideOffset: 2.5
+  herdHeight: 3.2
+  herdSpeed: 6
+  minEscapeSpeed: 1
+  escapeSmoothing: 3
+  sideSwitchMargin: 1
+  herdLabel: "Y\xF6nlendir"
   feelerLength: 2
   feelerAngle: 35
   obstacleMask:
