@@ -5661,6 +5661,18 @@ MonoBehaviour:
   escapeSmoothing: 3
   sideSwitchMargin: 1
   herdLabel: "Y\xF6nlendir"
+  flock: {fileID: 1951183103}
+  herdZone: {fileID: 190960784}
+  puzzleDoor: {fileID: 1647799476}
+  pushDistance: 4
+  flockSideOffset: 3
+  flockHeight: 3.5
+  flockSpeed: 6
+  centerSmoothing: 2
+  flockSideMargin: 1.5
+  zoneArriveMargin: 1
+  flockLabel: "S\xFCr\xFCy\xFC g\xFCt"
+  switchLabel: "\u015Ealteri a\xE7"
   feelerLength: 2
   feelerAngle: 35
   obstacleMask:
