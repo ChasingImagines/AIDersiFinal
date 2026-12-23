@@ -12,6 +12,8 @@ public class Runaway : MonoBehaviour
     public Transform player;
     public StateLabel label;                    // F1 ile görünen durum yazısı (boş bırakılabilir)
 
+    public RunawayRole helper;                  // dron yolunu kapatıyorsa ondan da kaçınır (boş bırakılabilir)
+
     [Header("Karar mesafeleri (m)")]
     public float panicDistance = 4f;            // oyuncu bundan yakınsa Evade
     public float hideDistance = 9f;             // oyuncu bundan yakınsa Hide
@@ -40,6 +42,7 @@ public class Runaway : MonoBehaviour
     [Header("Kuvvet ağırlıkları")]
     public float behaviourWeight = 1f;
     public float avoidanceWeight = 3f;
+    public float helperWeight = 1f;             // yolunu kapatan drondan kaçınma
 
     public Mode CurrentMode { get; private set; }
     public Vector3 Target { get; private set; }  // davranışın yöneldiği nokta (hata ayıklama çizgisi)
@@ -105,7 +108,16 @@ public class Runaway : MonoBehaviour
         }
 
         Vector3 avoidance = SteeringBehaviors.ObstacleAvoidance(vehicle, feelerLength, feelerAngle, obstacleMask);
-        vehicle.Force = behaviour * behaviourWeight + avoidance * avoidanceWeight;
+        vehicle.Force = behaviour * behaviourWeight + avoidance * avoidanceWeight + AvoidHelper() * helperWeight;
+    }
+
+    // Dron yolunu kapatıyor ve yakındaysa ondan uzağa kuvvet (Flee)
+    Vector3 AvoidHelper()
+    {
+        if (helper == null || !helper.Blocking) return Vector3.zero;
+        Vector3 threat = helper.transform.position;
+        bool near = SteeringBehaviors.Flat(threat - transform.position).magnitude < helper.blockRadius;
+        return near ? SteeringBehaviors.Flee(vehicle, threat) : Vector3.zero;
     }
 
     bool OutsideArea()

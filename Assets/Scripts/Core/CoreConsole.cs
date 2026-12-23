@@ -14,7 +14,7 @@ public class CoreConsole : MonoBehaviour, IInteractable
     public Color lockedColor = Color.green;     // çekirdek kilitli
 
     public bool Locked { get; private set; }
-    public bool Ready => thief.VaultTampered && !thief.HasCore;
+    public bool Ready => thief.VaultTampered && !thief.HasCore && !thief.Caught;
     public bool CanInteract => !Locked && Ready;
 
     void Start()
