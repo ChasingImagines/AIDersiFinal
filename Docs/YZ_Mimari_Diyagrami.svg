@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1684" height="1190" viewBox="0 0 1684 1190" font-family="Noto Sans, DejaVu Sans, sans-serif"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs><rect width="1684" height="1190" fill="#fff"/>
+<text x="40" y="52" font-size="32" font-weight="700" fill="#222" text-anchor="start">Last Shift: YZ mimari diyagramı</text>
+<text x="40" y="82" font-size="18" font-weight="400" fill="#555" text-anchor="start">Her NPC üç katmandan oluşur: Algı (ne görüyorum?) → Karar (ne yapayım?) → Hareket (nasıl giderim?)</text>
+<rect x="270" y="104" width="400" height="38" rx="8" fill="#1f5fae"/>
+<text x="470.0" y="130" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">ALGI</text>
+<rect x="740" y="104" width="440" height="38" rx="8" fill="#a85a00"/>
+<text x="960.0" y="130" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">KARAR</text>
+<rect x="1250" y="104" width="394" height="38" rx="8" fill="#157a4a"/>
+<text x="1447.0" y="130" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">HAREKET</text>
+<rect x="40" y="158" width="200" height="144" rx="10" fill="#f4f4f5" stroke="#777" stroke-width="2"/>
+<text x="54" y="192" font-size="18" font-weight="700" fill="#222" text-anchor="start">Destek Dronu</text>
+<text x="54" y="220" font-size="17" font-weight="400" fill="#444" text-anchor="start">Tüm odalar</text>
+<text x="54" y="252" font-size="15" font-weight="400" fill="#666" text-anchor="start">SupportDrone.cs</text>
+<rect x="270" y="158" width="400" height="144" rx="10" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<text x="286" y="208.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Can: PlayerHealth</text>
+<text x="286" y="236.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Tehdit uzaklığı: odanın rolü (DroneRole)</text>
+<text x="286" y="264.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">İlerlemesiz süre: ProgressTimer</text>
+<rect x="740" y="158" width="440" height="144" rx="10" fill="#fdf1e2" stroke="#a85a00" stroke-width="2"/>
+<text x="756" y="194.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Bulanık mantık → yardım ihtiyacı 0–100</text>
+<text x="756" y="222.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Davranış ağacı (Selector / Sequence):</text>
+<text x="756" y="250.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Müdahale &gt; Uyarı &gt; Görev rolü &gt; İzle</text>
+<text x="756" y="278.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Her odada ayrı rol sınıfı (Roles klasörü)</text>
+<rect x="1250" y="158" width="394" height="144" rx="10" fill="#e6f6ee" stroke="#157a4a" stroke-width="2"/>
+<text x="1266" y="194.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Vehicle + steering (*)</text>
+<text x="1266" y="222.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Seek, Arrive, engelden kaçınma</text>
+<text x="1266" y="250.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Yol: NavMesh.CalculatePath (A*)</text>
+<text x="1266" y="278.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">DroneMotor.cs</text>
+<line x1="240" y1="230.0" x2="268" y2="230.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="670" y1="230.0" x2="738" y2="230.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="1180" y1="230.0" x2="1248" y2="230.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="40" y="316" width="200" height="144" rx="10" fill="#f4f4f5" stroke="#777" stroke-width="2"/>
+<text x="54" y="350" font-size="18" font-weight="700" fill="#222" text-anchor="start">Bekçi (2 adet)</text>
+<text x="54" y="378" font-size="17" font-weight="400" fill="#444" text-anchor="start">Oda 2</text>
+<text x="54" y="410" font-size="15" font-weight="400" fill="#666" text-anchor="start">Guard.cs</text>
+<rect x="270" y="316" width="400" height="144" rx="10" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<text x="286" y="380.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Vision (*): 10 m, 120°, görüş hattı, bellek</text>
+<text x="286" y="408.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Hearing: oyuncunun ses yarıçapı</text>
+<rect x="740" y="316" width="440" height="144" rx="10" fill="#fdf1e2" stroke="#a85a00" stroke-width="2"/>
+<text x="756" y="352.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Durum makinesi (FSM, State deseni)</text>
+<text x="756" y="380.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Devriye, Şüphelen, Kovala, Ara</text>
+<text x="756" y="408.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Global durum: görürse Kovala</text>
+<text x="756" y="436.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">StateMachine.cs, GuardStates.cs</text>
+<rect x="1250" y="316" width="394" height="144" rx="10" fill="#e6f6ee" stroke="#157a4a" stroke-width="2"/>
+<text x="1266" y="366.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">NavMeshAgent (*)</text>
+<text x="1266" y="394.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Devriye: PatrolRoute noktaları</text>
+<text x="1266" y="422.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Kovala: Pursuit (gideceği yere koşar)</text>
+<line x1="240" y1="388.0" x2="268" y2="388.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="670" y1="388.0" x2="738" y2="388.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="1180" y1="388.0" x2="1248" y2="388.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="40" y="474" width="200" height="144" rx="10" fill="#f4f4f5" stroke="#777" stroke-width="2"/>
+<text x="54" y="508" font-size="18" font-weight="700" fill="#222" text-anchor="start">Kaçak yaratık</text>
+<text x="54" y="536" font-size="17" font-weight="400" fill="#444" text-anchor="start">Oda 3</text>
+<text x="54" y="568" font-size="15" font-weight="400" fill="#666" text-anchor="start">Runaway.cs</text>
+<rect x="270" y="474" width="400" height="144" rx="10" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<text x="286" y="524.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Oyuncunun uzaklığı ve hızı</text>
+<text x="286" y="552.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Yolunu kapatan dronun yeri</text>
+<text x="286" y="580.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Engeller: 3 ışın (bıyık)</text>
+<rect x="740" y="474" width="440" height="144" rx="10" fill="#fdf1e2" stroke="#a85a00" stroke-width="2"/>
+<text x="756" y="538.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Öncelikli koşullar (if):</text>
+<text x="756" y="566.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Bölgeye dön &gt; Kaç &gt; Saklan &gt; Dolaş</text>
+<rect x="1250" y="474" width="394" height="144" rx="10" fill="#e6f6ee" stroke="#157a4a" stroke-width="2"/>
+<text x="1266" y="524.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Vehicle + steering (*)</text>
+<text x="1266" y="552.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Seek, Evade, Hide, Wander</text>
+<text x="1266" y="580.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">+ engelden kaçınma (ağırlıklı toplam)</text>
+<line x1="240" y1="546.0" x2="268" y2="546.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="670" y1="546.0" x2="738" y2="546.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="1180" y1="546.0" x2="1248" y2="546.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="40" y="632" width="200" height="144" rx="10" fill="#f4f4f5" stroke="#777" stroke-width="2"/>
+<text x="54" y="666" font-size="18" font-weight="700" fill="#222" text-anchor="start">Ateş böceği sürüsü</text>
+<text x="54" y="694" font-size="17" font-weight="400" fill="#444" text-anchor="start">Oda 4 (12 ajan)</text>
+<text x="54" y="726" font-size="15" font-weight="400" fill="#666" text-anchor="start">Flock.cs</text>
+<text x="54" y="748" font-size="15" font-weight="400" fill="#666" text-anchor="start">FlockAgent.cs</text>
+<rect x="270" y="632" width="400" height="144" rx="10" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<text x="286" y="682.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">6 m içindeki komşular:</text>
+<text x="286" y="710.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">SpatialGrid (2B ızgara, 3 m kare)</text>
+<text x="286" y="738.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Tehditler: oyuncu ve dron</text>
+<rect x="740" y="632" width="440" height="144" rx="10" fill="#fdf1e2" stroke="#a85a00" stroke-width="2"/>
+<text x="756" y="682.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Merkezi karar ve lider yok</text>
+<text x="756" y="710.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Davranış kuvvetlerin toplamından doğar</text>
+<text x="756" y="738.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Kaçma ağırlığı en yüksek (4)</text>
+<rect x="1250" y="632" width="394" height="144" rx="10" fill="#e6f6ee" stroke="#157a4a" stroke-width="2"/>
+<text x="1266" y="682.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Vehicle + steering (*)</text>
+<text x="1266" y="710.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Separation, Alignment, Cohesion</text>
+<text x="1266" y="738.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">+ Flee, Wander, bölgede kalma, kaçınma</text>
+<line x1="240" y1="704.0" x2="268" y2="704.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="670" y1="704.0" x2="738" y2="704.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="1180" y1="704.0" x2="1248" y2="704.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="40" y="790" width="200" height="144" rx="10" fill="#f4f4f5" stroke="#777" stroke-width="2"/>
+<text x="54" y="824" font-size="18" font-weight="700" fill="#222" text-anchor="start">Hırsız</text>
+<text x="54" y="852" font-size="17" font-weight="400" fill="#444" text-anchor="start">Oda 5</text>
+<text x="54" y="884" font-size="15" font-weight="400" fill="#666" text-anchor="start">Thief.cs</text>
+<rect x="270" y="790" width="400" height="144" rx="10" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<text x="286" y="840.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">Vision (*): 8 m</text>
+<text x="286" y="868.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Kasa açık mı? (kapı, menfez)</text>
+<text x="286" y="896.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Oyuncu ya da dron yeri tutuyor mu?</text>
+<rect x="740" y="790" width="440" height="144" rx="10" fill="#fdf1e2" stroke="#a85a00" stroke-width="2"/>
+<text x="756" y="826.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">GOAP: GoapPlanner + WorldState</text>
+<text x="756" y="854.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">5 eylem, en ucuz plan seçilir</text>
+<text x="756" y="882.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Eylem engellenirse yeniden plan</text>
+<text x="756" y="910.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Oyuncuyu görürse saklanır</text>
+<rect x="1250" y="790" width="394" height="144" rx="10" fill="#e6f6ee" stroke="#157a4a" stroke-width="2"/>
+<text x="1266" y="854.0" font-size="17" font-weight="600" fill="#222" text-anchor="start">NavMeshAgent (*)</text>
+<text x="1266" y="882.0" font-size="17" font-weight="400" fill="#222" text-anchor="start">Menfez geçişi: NavMeshLink</text>
+<line x1="240" y1="862.0" x2="268" y2="862.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="670" y1="862.0" x2="738" y2="862.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<line x1="1180" y1="862.0" x2="1248" y2="862.0" stroke="#555" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="40" y="952" width="1604" height="172" rx="10" fill="#fafafa" stroke="#999" stroke-width="2"/>
+<text x="60" y="986" font-size="19" font-weight="700" fill="#222" text-anchor="start">(*) Ortak bileşenler: birden çok NPC aynı bileşeni kullanır</text>
+<text x="60" y="1018" font-size="17" font-weight="600" fill="#222" text-anchor="start">Vehicle.cs + SteeringBehaviors.cs</text>
+<text x="400" y="1018" font-size="17" font-weight="400" fill="#222" text-anchor="start">Dron, Kaçak, Sürü</text>
+<text x="60" y="1048" font-size="17" font-weight="600" fill="#222" text-anchor="start">Vision.cs</text>
+<text x="400" y="1048" font-size="17" font-weight="400" fill="#222" text-anchor="start">Bekçi, Hırsız</text>
+<text x="60" y="1078" font-size="17" font-weight="600" fill="#222" text-anchor="start">NavMesh (Unity)</text>
+<text x="400" y="1078" font-size="17" font-weight="400" fill="#222" text-anchor="start">Bekçi ve Hırsız ajanla yürür; Dron yalnızca yolu hesaplatır</text>
+<text x="60" y="1110" font-size="15" font-weight="400" fill="#555" text-anchor="start">Oda sıfırlama: CheckpointManager.RoomRestarted olayı, odadaki NPC'leri başa döndürür.   Hata ayıklama: F1 (DebugView) her NPC'nin kararını ve yolunu gösterir.</text>
+</svg>

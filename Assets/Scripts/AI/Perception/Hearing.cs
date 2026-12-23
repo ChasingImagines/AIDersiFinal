@@ -8,6 +8,9 @@ public class Hearing : MonoBehaviour
     public float checkInterval = 0.1f;      // sn
     public float sensitivity = 1f;          // ses yarıçapı çarpanı: 0,5 sağır, 2 çok hassas
 
+    // Şu an duyabildiği uzaklık (m): oyuncunun sesi × hassasiyet
+    public float Radius => source.CurrentRadius * sensitivity;
+
     bool heard;
     Vector3 heardPosition;
     float timer;
@@ -20,7 +23,7 @@ public class Hearing : MonoBehaviour
 
         Vector3 d = source.transform.position - transform.position;
         d.y = 0f;                                           // yalnızca XZ düzleminde ölç
-        float radius = source.CurrentRadius * sensitivity;
+        float radius = Radius;
         if (radius > 0f && d.sqrMagnitude <= radius * radius)
         {
             heard = true;
