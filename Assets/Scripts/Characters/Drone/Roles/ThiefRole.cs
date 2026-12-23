@@ -52,7 +52,10 @@ public class ThiefRole : DroneRole
 
     public override bool TimerPaused => true;   // bu odada beklemek de bir taktiktir
 
-    public override bool CanCommand => !Over && NearestGuardable() != null;
+    // Kasaya girildiyse E tuşu konsolu kilitlemek ya da hırsızı yakalamak içindir; dron araya girip emir almaz
+    bool PlayerNeedsE => console.Ready || thief.HasCore;
+
+    public override bool CanCommand => !Over && !PlayerNeedsE && NearestGuardable() != null;
 
     public override void Command()
     {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Oda 5'in kilitleme konsolu. Hırsız kasaya müdahale edince (ana kapıyı ya da menfezi açmaya başlayınca) hazır olur;
 // oyuncu E ile çekirdeği kilitler. Kilitli çekirdeği hırsız alamaz (TakeCore yapılamaz), oda kazanılır.
-// Kazanma şimdilik yalnızca durum (Locked) ve log; Bitiş ekranı sonraki adımda bu durumu kullanacak.
+// Kazanınca oyunu GameProgress bitirir (Locked'a bakar).
 // Hırsız çekirdeği aldıysa kilitlemek için geç kalınmıştır. Oda sıfırlanınca kilit açılır.
 public class CoreConsole : MonoBehaviour, IInteractable
 {
