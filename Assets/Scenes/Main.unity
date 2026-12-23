@@ -15358,6 +15358,9 @@ MonoBehaviour:
   fleeRadius: 6
   helper: {fileID: 1120460384}
   helperFleeRadius: 4
+  zone: {fileID: 190960784}
+  zoneMargin: 2
+  zoneAvoidWeight: 2
   cruiseSpeed: 1
   wanderRadius: 1
   wanderDistance: 2

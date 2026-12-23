@@ -40,6 +40,12 @@ public class Flock : MonoBehaviour
     public Transform helper;                            // dron: tehditlerden biri, ama daha az ürkütür
     public float helperFleeRadius = 4f;                 // drondan bu kadar yakında kaçar; büyürse alana girenleri de kovar (m)
 
+    [Header("Şarj alanı")]
+    public HerdZone zone;                               // sürü buraya kendiliğinden girmez, ancak oyuncu kovalayınca girer
+    public float zoneMargin = 2f;                       // sürü sakinken alanın kenarına bu kadar yaklaşan ajan geri döner (m)
+    public float zoneAvoidWeight = 2f;
+    public float chaseMemory = 5f;                      // oyuncu kovalamayı bıraktıktan bu kadar sonra sürü sakinleşir (sn)
+
     [Header("Hareket")]
     public float cruiseSpeed = 1f;                      // tehdit yokken gezinme hızı (m/sn)
     public float wanderRadius = 1f;
@@ -56,6 +62,7 @@ public class Flock : MonoBehaviour
 
     SpatialGrid grid;
     float averageFrameMs;
+    float lastChaseTime = float.NegativeInfinity;
 
     void Start()
     {
@@ -107,6 +114,14 @@ public class Flock : MonoBehaviour
         return Mathf.Abs(d.x) > areaHalfSize.x || Mathf.Abs(d.z) > areaHalfSize.y;
     }
 
+    // Oyuncudan kaçan her ajan bunu çağırır: önde gidenler oyuncuya uzak olsa da sürü "kovalanıyor" sayılır
+    public void ReportChase() => lastChaseTime = Time.time;
+    bool Calm => Time.time - lastChaseTime > chaseMemory;
+
+    // Sakin sürünün ajanı alanın kenarına geldi mi? (içeri güdülmüş ajan sayılmaz, yoksa geri çıkardı)
+    public bool ShouldAvoidZone(Vector3 position) =>
+        Calm && zone.Contains(position, zoneMargin) && !zone.Contains(position);
+
     Vector3 RandomSpawnPoint() => new Vector3(
         spawnCenter.x + Random.Range(-spawnHalfSize.x, spawnHalfSize.x),
         flyHeight,
@@ -116,6 +131,7 @@ public class Flock : MonoBehaviour
     void OnRoomRestarted(int room)
     {
         if (room != roomIndex) return;
+        lastChaseTime = float.NegativeInfinity;
         foreach (FlockAgent agent in Agents)
             agent.Vehicle.TeleportTo(RandomSpawnPoint(), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
     }
