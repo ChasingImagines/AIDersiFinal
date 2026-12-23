@@ -48,10 +48,11 @@ public class HerdZone : MonoBehaviour
                        IsComplete ? Color.green : Color.white);
     }
 
-    public bool Contains(Vector3 position)
+    // margin: alanı her yönden bu kadar genişleterek bakar (m)
+    public bool Contains(Vector3 position, float margin = 0f)
     {
         Vector3 d = position - transform.position;
-        return Mathf.Abs(d.x) <= halfSize.x && Mathf.Abs(d.z) <= halfSize.y;
+        return Mathf.Abs(d.x) <= halfSize.x + margin && Mathf.Abs(d.z) <= halfSize.y + margin;
     }
 
     void OnRoomRestarted(int room)

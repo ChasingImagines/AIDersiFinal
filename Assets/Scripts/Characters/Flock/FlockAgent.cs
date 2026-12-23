@@ -46,6 +46,7 @@ public class FlockAgent : MonoBehaviour
             if (SteeringBehaviors.Flat(threat.position - Vehicle.Position).magnitude > radius) continue;
             flee += SteeringBehaviors.Flee(Vehicle, threat.position);
             IsFleeing = true;
+            if (threat != f.helper) f.ReportChase();
         }
 
         // Sürü kuvvetleri ayrı ayrı hesaplanır, sonra ağırlıklı toplanır
@@ -55,6 +56,9 @@ public class FlockAgent : MonoBehaviour
         Vector3 wander = SteeringBehaviors.Wander(Vehicle, ref wanderTarget, f.wanderRadius, f.wanderDistance, f.wanderJitter);
         Vector3 avoidance = SteeringBehaviors.ObstacleAvoidance(Vehicle, f.feelerLength, f.feelerAngle, f.obstacleMask);
         Vector3 contain = f.OutsideArea(Vehicle.Position) ? SteeringBehaviors.Seek(Vehicle, f.areaCenter) : Vector3.zero;
+        // Sürü sakinken şarj alanına girmez; görevi oyuncunun gütmesi tamamlar
+        Vector3 avoidZone = f.ShouldAvoidZone(Vehicle.Position)
+            ? SteeringBehaviors.Flee(Vehicle, f.zone.transform.position) : Vector3.zero;
         // Tehdit yokken hız gezinme hızına çekilir: sürü yavaşlar, oyuncu onu güdebilir
         Vector3 cruise = IsFleeing ? Vector3.zero : Vehicle.Heading * f.cruiseSpeed - Vehicle.Velocity;
 
@@ -65,6 +69,7 @@ public class FlockAgent : MonoBehaviour
                       + wander * f.wanderWeight
                       + cruise * f.cruiseWeight
                       + contain * f.containWeight
+                      + avoidZone * f.zoneAvoidWeight
                       + avoidance * f.avoidanceWeight;
     }
 
