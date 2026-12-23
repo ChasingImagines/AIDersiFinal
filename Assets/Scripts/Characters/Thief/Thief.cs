@@ -28,6 +28,8 @@ public class Thief : MonoBehaviour
     public NavMeshLink ventLink;                // menfez açık mı → kasaAcik
     public Transform player;                    // eylemin yerine blockRadius kadar yakınsa o eylem engellenir
 
+    public ThiefRole helper;                    // dron bir eylemin yerini koruyorsa o eylem de engellenir (boş bırakılabilir)
+
     [Header("Kaç / Saklan")]
     public Vision vision;                       // bekçilerle aynı görüş bileşeni; hedefi oyuncu
     public Transform[] hideSpots;               // saklanma noktaları (kasanın çevresi)
@@ -52,6 +54,7 @@ public class Thief : MonoBehaviour
     public GoapAction CurrentAction => Plan != null && Step < Plan.Count ? Plan[Step] : null;
     public bool Performing { get; private set; }    // eylemin yerine vardı, uğraşıyor
     public bool GoalReached { get; private set; }
+    public bool Caught { get; private set; }        // oyuncu çekirdekle kaçarken yakaladı
     public WorldState World { get; private set; }
     public bool VaultTampered { get; private set; } // kasaya müdahale başladı (konsol bunu bekler)
     public bool HasCore => World != null && World.Get("cekirdekVar");
@@ -74,6 +77,7 @@ public class Thief : MonoBehaviour
     public string DebugText => $"Plan: {PlanText}\n{StepText}";
 
     NavMeshAgent agent;
+    float normalSpeed;                          // ajanın Inspector'daki hızı
     GoapAction[] actions;
     WorldState goal;
     Vector3 startPosition;
@@ -93,6 +97,7 @@ public class Thief : MonoBehaviour
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        normalSpeed = agent.speed;
         actions = GetComponents<GoapAction>();
         goal = new WorldState();
         goal.Set(goalFact, true);
@@ -122,6 +127,8 @@ public class Thief : MonoBehaviour
     // Başlangıç: sahne nesneleri yerine, dünya durumu boş, hırsız başlangıç noktasında ve beklemede
     void ResetThief()
     {
+        gameObject.SetActive(true);             // yakalandıysa sahneye geri döner
+        Caught = false;
         foreach (GoapAction action in actions) action.ResetAction();
         World = new WorldState();
         Plan = null;
@@ -156,6 +163,7 @@ public class Thief : MonoBehaviour
     {
         if (!action.IsAvailable) return false;
         if (action == skipAction && Time.time < skipUntil) return false;
+        if (helper != null && helper.IsGuarding(action.target)) return false;
         if (player == null || action.blockRadius <= 0f) return true;
         Vector3 d = player.position - action.target.position;
         d.y = 0f;
@@ -185,6 +193,7 @@ public class Thief : MonoBehaviour
             MakePlan("Oyuncu odaya girdi.");
         }
         KeepDistanceFromPlayer();
+        agent.speed = helper != null ? normalSpeed * helper.ThiefSpeedMultiplier : normalSpeed;   // dron yolunu kesince yavaşlar
         if (GoalReached) { UpdateEscapeFail(); return; }
         Sense();
 
@@ -255,6 +264,16 @@ public class Thief : MonoBehaviour
                 Debug.Log($"[Oda 5] Hırsız çekirdekle kaçtı! Görev başarısız, oda {escapeFailDelay:0.#} sn sonra baştan başlıyor.");
             }
         }
+    }
+
+    // Oyuncu yakaladı (ThiefCatch): çekirdek yerine döner, hırsız sahneden kalkar, oda kazanılır
+    public void GetCaught()
+    {
+        Caught = true;
+        World.Set("cekirdekVar", false);
+        GetComponent<TakeCore>().ResetAction();
+        gameObject.SetActive(false);
+        Debug.Log("[Hırsız] Yakalandı: çekirdek kurtarıldı. Oda 5 kazanıldı.");
     }
 
     // Kaçıştan sonra bekleyip FailRoom çağırır. Bir kaçışta yalnızca bir kez (escapePending hemen düşer);

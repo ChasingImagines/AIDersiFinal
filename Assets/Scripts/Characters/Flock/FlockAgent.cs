@@ -42,7 +42,8 @@ public class FlockAgent : MonoBehaviour
         foreach (Transform threat in f.threats)
         {
             if (threat == null || !threat.gameObject.activeInHierarchy) continue;
-            if (SteeringBehaviors.Flat(threat.position - Vehicle.Position).magnitude > f.fleeRadius) continue;
+            float radius = threat == f.helper ? f.helperFleeRadius : f.fleeRadius;
+            if (SteeringBehaviors.Flat(threat.position - Vehicle.Position).magnitude > radius) continue;
             flee += SteeringBehaviors.Flee(Vehicle, threat.position);
             IsFleeing = true;
         }

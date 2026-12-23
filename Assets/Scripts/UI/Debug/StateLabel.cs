@@ -1,10 +1,12 @@
 using UnityEngine;
 
-// Nesnenin üstünde yazı gösterir ve kameraya döner. NPC'nin etkin durumunu yazmak için.
+// Nesnenin üstünde yazı gösterir ve kameraya döner. NPC'nin etkin durumunu (F1) ya da
+// dronun ipucu balonunu (alwaysVisible) yazmak için.
 public class StateLabel : MonoBehaviour
 {
     public float characterSize = 0.15f;
     public int fontSize = 48;
+    public bool alwaysVisible;              // işaretliyse F1 kapalıyken de görünür
     TextMesh mesh;
 
     void Awake()
@@ -25,7 +27,7 @@ public class StateLabel : MonoBehaviour
 
     void LateUpdate()
     {
-        GetComponent<MeshRenderer>().enabled = DebugView.Visible;      // yalnızca F1 açıkken görünür
+        GetComponent<MeshRenderer>().enabled = alwaysVisible || DebugView.Visible;
         transform.rotation = Camera.main.transform.rotation;
     }
 }

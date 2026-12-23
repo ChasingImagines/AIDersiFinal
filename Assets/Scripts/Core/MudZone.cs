@@ -61,7 +61,7 @@ public class MudZone : MonoBehaviour
     void OnGUI()
     {
         if (!DebugView.Visible) return;
-        GUI.Label(new Rect(20, 60, 500, 25),
+        GUI.Label(new Rect(20, 90, 500, 25),
                   $"Çamur ({areaName}) alan maliyeti: {areaCost:0.#}  |  oyuncu çamurda: {(PlayerInside ? $"evet, hız ×{slowMultiplier:0.##}" : "hayır")}");
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 // Oyuncu canı. Yardımcının bulanık mantığı ve arayüz bu değeri okur.
 public class PlayerHealth : MonoBehaviour
 {
-    public int maxHealth = 3;
+    public int maxHealth = 100;
     public int Current { get; private set; }
     public float Normalized => (float)Current / maxHealth;     // 0-1 arası
     public event Action Died;

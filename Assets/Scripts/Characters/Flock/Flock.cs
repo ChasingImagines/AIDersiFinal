@@ -34,9 +34,11 @@ public class Flock : MonoBehaviour
     public float containWeight = 3f;
     public float avoidanceWeight = 3f;
 
-    [Header("Tehdit (oyuncu, ileride yardımcı)")]
+    [Header("Tehdit (oyuncu ve dron)")]
     public Transform[] threats;
     public float fleeRadius = 6f;                       // tehdit bundan yakınsa kaçar (m)
+    public Transform helper;                            // dron: tehditlerden biri, ama daha az ürkütür
+    public float helperFleeRadius = 4f;                 // drondan bu kadar yakında kaçar; büyürse alana girenleri de kovar (m)
 
     [Header("Hareket")]
     public float cruiseSpeed = 1f;                      // tehdit yokken gezinme hızı (m/sn)
