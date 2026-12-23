@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Last Shift: Teknik ve gerekçe</title>
+<style>
+@page{size:A4;margin:16mm 17mm}
+*{box-sizing:border-box}
+body{font:10.3pt/1.45 "Noto Sans","DejaVu Sans",sans-serif;color:#222;margin:0}
+h1{font-size:20pt;margin:0 0 1mm}
+h2{font-size:14pt;margin:0 0 2mm;padding-bottom:1mm;border-bottom:.6mm solid #1f5fae}
+p{margin:0 0 2.2mm}
+.alt{color:#555}
+section{break-inside:avoid;margin-top:8mm}
+.yeni{break-before:page;margin-top:0}
+table{border-collapse:collapse;width:99.6%;margin:2mm 0 3mm;font-size:9.3pt;line-height:1.35}
+th,td{border:.25mm solid #bbb;padding:1.3mm 2mm;text-align:left;vertical-align:top}
+th{background:#eaf2fc}
+tr{break-inside:avoid}
+svg{display:block;width:100%;margin:2mm 0 3mm}
+svg text{font-family:"Noto Sans","DejaVu Sans",sans-serif;font-size:13px;fill:#222}
+svg .k{font-size:11.5px;fill:#444} svg .b{font-weight:700}
+.kod{font-size:8.8pt;color:#666}
+.iki{display:flex;gap:6mm}.iki>div{flex:1}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute;width:0;margin:0"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs></svg>
+
+<h1>Last Shift: Teknik ve gerekçe</h1>
+<p class="alt">Yasin Öztürk, Ece Sena Çetin · Aralık 2026 · Sürüm: v0.5-ara</p>
+<p>Oyundaki her yapay zekâ için hangi tekniği kullandığımızı, neden onu seçtiğimizi ve hangi alternatifi neden seçmediğimizi anlatır. Alternatifleri ayrıca kodlayıp ölçmedik; karşılaştırmalar tekniklerin özelliklerine ve oyunun ihtiyacına dayanır. Ölçüm yaptığımız yerlerde sonucu ayrıca verdik.</p>
+<table>
+<tr><th style="width:19%">Nerede</th><th style="width:21%">Teknik</th><th style="width:31%">Neden</th><th>Alternatif ve neden seçilmediği</th></tr>
+<tr><td>Yol bulma (Oda 1)</td><td>NavMesh</td><td>Zemin maliyetini ve kapanan kapıyı hazır destekler</td><td>Kendi A*'ımız: aynı özellikleri baştan yazmamız gerekirdi</td></tr>
+<tr><td>Bekçi (Oda 2)</td><td>Durum makinesi</td><td>Dört net durumu ve az sayıda geçişi var</td><td>Davranış ağacı: süre ve bellek tutan durumlar için dolaylı kalırdı</td></tr>
+<tr><td>Kaçak yaratık (Oda 3)</td><td>Yönlendirme kuvvetleri</td><td>Oyuncuya her adımda, yumuşak dönüşlerle tepki verir</td><td>NavMeshAgent: hedef nokta ister, kaçışta hedef sürekli değişir</td></tr>
+<tr><td>Ateş böceği sürüsü (Oda 4)</td><td>Yerel sürü kuralları</td><td>Sürü davranışı lider olmadan ortaya çıkar</td><td>Lideri takip: bütün sürü tek ajana bağlı kalırdı</td></tr>
+<tr><td>Hırsız (Oda 5)</td><td>GOAP</td><td>Yolu kapanınca yeni planı kendisi bulur</td><td>Durum makinesi: her engel için geçişi elle yazmak gerekirdi</td></tr>
+<tr><td>Destek dronu: karar</td><td>Davranış ağacı</td><td>İşlerin açık bir öncelik sırası var</td><td>Durum makinesi: her daldan her dala geçiş yazmak gerekirdi</td></tr>
+<tr><td>Destek dronu: yardım ihtiyacı</td><td>Bulanık mantık</td><td>İhtiyaç "var/yok" değil, derecelidir</td><td>Sabit sınırlı if: sınırda karar aniden değişirdi</td></tr>
+</table>
+
+<section>
+<h2>1. Yol bulma: NavMesh</h2>
+<p><b>Nasıl çalışır?</b> Dron, çıkışa giden en ucuz yolu <i>NavMesh.CalculatePath</i> ile bulur ve kendi araç modeliyle izler. Yolun bedeli, uzunluk ile zemin maliyetinin çarpımıdır.</p>
+<table><tr><th>Durum</th><th>Ne olur?</th></tr>
+<tr><td>Normal zemin, maliyet 1</td><td>10 m yolun bedeli 10</td></tr>
+<tr><td>Sızıntılı zemin, maliyet 5</td><td>10 m yolun bedeli 50; kuru yol 50 m'den kısaysa o seçilir</td></tr>
+<tr><td>Kapı kapandı</td><td>NavMeshObstacle yolu keser; dron yolu 0,25 saniyede bir yeniden hesaplar</td></tr></table>
+<p><b>Neden?</b> Görev, farklı zemin maliyeti ve kapanınca yolu değiştiren kapı istiyor. NavMesh ikisini de destekliyor. Aynı NavMesh'i bekçi ve hırsız da kullanıyor.</p>
+<p><b>Alternatif: kendi yazdığımız A*.</b> Izgarayı, maliyetleri ve kapı güncellemesini biz yazacaktık. Algoritmanın her adımını denetlerdik, ama oyuna yeni bir özellik katmazdı. <b>Bedeli:</b> aramanın iç adımlarını göremiyoruz, yalnızca bulunan yolu görüyoruz.</p>
+<p class="kod">Kod: MudZone.cs, Door.cs, DroneMotor.cs, GuideRole.cs</p>
+</section>
+
+<section class="yeni">
+<h2>2. Bekçi: durum makinesi (FSM)</h2>
+<svg viewBox="0 0 680 262">
+<g fill="none" stroke="#555" stroke-width="1.6">
+<path d="M170 50H498" marker-end="url(#m)"/><path d="M500 76H172" marker-end="url(#m)"/>
+<path d="M500 210H172" marker-end="url(#m)"/>
+<path d="M95 182V90" marker-end="url(#m)"/>
+<path d="M580 90V182" marker-end="url(#m)" stroke="#b3261e"/>
+<path d="M165 90L498 186" marker-end="url(#m)" stroke="#b3261e"/>
+<path d="M172 226H498" marker-end="url(#m)" stroke="#b3261e"/></g>
+<g stroke-width="1.6"><rect x="20" y="38" width="150" height="50" rx="9" fill="#f4f4f5" stroke="#777"/><rect x="500" y="38" width="150" height="50" rx="9" fill="#fff8d6" stroke="#a88a00"/><rect x="500" y="184" width="150" height="50" rx="9" fill="#fde9e7" stroke="#b3261e"/><rect x="20" y="184" width="150" height="50" rx="9" fill="#fdf1e2" stroke="#a85a00"/></g>
+<g text-anchor="middle" class="b"><text class="b" x="95" y="68">Devriye</text><text class="b" x="575" y="68">Şüphelen</text><text class="b" x="575" y="214">Kovala</text><text class="b" x="95" y="214">Ara</text></g>
+<g text-anchor="middle"><text class="k" x="335" y="43">ses duydu</text><text class="k" x="335" y="93">3 sn bakındı, kimse yok</text><text class="k" x="335" y="203">1 sn boyunca göremedi</text><text class="k" x="335" y="243">gördü</text></g>
+<text class="k" x="590" y="140">gördü</text><text class="k" x="395" y="146">gördü</text><text class="k" x="103" y="134">3 sn bakındı ya da</text><text class="k" x="103" y="150">8 sn'lik bellek bitti</text>
+</svg>
+<p>Kırmızı oklar tek bir <b>global durumdan</b> gelir: bekçi, hangi durumda olursa olsun oyuncuyu görünce Kovala'ya geçer. Oyuncu odadan çıkarsa Devriye'ye döner. Kovalarken 1,2 m'ye yaklaşırsa oyuncu yakalanır ve oda baştan başlar.</p>
+<p><b>Neden?</b> Bekçi aynı anda tek iş yapar ve geçişlerin nedeni bellidir. Her durumun kendi giriş işi ve sayacı vardır; State deseni bunları ayrı sınıflarda tutar. Oyuncu da bekçinin ne yaptığını kolayca anlar.</p>
+<p><b>Alternatif: davranış ağacı.</b> Ağaç, öncelik sırası olan işlerde güçlüdür. Bekçide ise önemli olan bir önceki durumdur: "Ara" yalnızca "Kovala"dan sonra anlamlıdır. Ağaçta bunu ek bellek ve koşullarla kurmamız gerekirdi. <b>Bedeli:</b> yeni durum eklendikçe geçiş sayısı hızla artar.</p>
+<p class="kod">Kod: Guard.cs, GuardStates.cs, StateMachine.cs, Vision.cs, Hearing.cs</p>
+</section>
+
+<section>
+<h2>3. Kaçak yaratık: yönlendirme kuvvetleri (steering)</h2>
+<p><b>Nasıl çalışır?</b> Her fizik adımında aşağıdaki sıradan ilk uyan davranış seçilir. Davranışın kuvveti (ağırlık 1) ile engelden kaçınma kuvveti (ağırlık 3) toplanır. Dron yolunu kesiyorsa ondan kaçma kuvveti de (ağırlık 1) eklenir.</p>
+<table><tr><th style="width:9%">Sıra</th><th>Koşul</th><th>Davranış</th></tr>
+<tr><td>1</td><td>Bölgenin dışına çıktı</td><td>Bölgeye dön (Seek)</td></tr>
+<tr><td>2</td><td>Oyuncu 4 m'den yakın</td><td>Kaç: oyuncunun gideceği yeri tahmin edip uzaklaşır (Evade)</td></tr>
+<tr><td>3</td><td>Oyuncu 9 m'den yakın ya da son 3 saniyede öyleydi</td><td>Engelin arkasına saklan (Hide)</td></tr>
+<tr><td>4</td><td>Hiçbiri</td><td>Dolaş (Wander)</td></tr></table>
+<p><b>Neden?</b> Kaçış yönü oyuncuya göre sürekli değişir. Kuvvetler toplanabildiği için yaratık aynı anda hem kaçar hem engelden döner. Hızı 5 m/sn, koşan oyuncununki 7 m/sn olduğu için yakalanabilir.</p>
+<p><b>Alternatif: NavMeshAgent.</b> Bir hedef noktaya gitmek için uygundur. Kaçarken sürekli yeni hedef seçip yol hesaplatmak gerekirdi, kuvvetleri karıştırmak da zorlaşırdı. <b>Bedeli:</b> yaratık ilerisini planlamaz, bir köşeye sıkışabilir. Bu odada oyuncunun işine yarayan bir zayıflıktır.</p>
+<p class="kod">Kod: Runaway.cs, Vehicle.cs, SteeringBehaviors.cs</p>
+</section>
+
+<section class="yeni">
+<h2>4. Ateş böceği sürüsü: yerel sürü kuralları (flocking)</h2>
+<p><b>Nasıl çalışır?</b> 12 ajanın hepsi aynı kodu çalıştırır. Her biri 6 m içindeki komşularına bakar, kuvvetlerini hesaplar ve ağırlıklarıyla toplar.</p>
+<table><tr><th style="width:27%">Kuvvet</th><th style="width:12%">Ağırlık</th><th>Görevi</th></tr>
+<tr><td>Ayrılma</td><td>1</td><td>Komşuya çarpmamak</td></tr>
+<tr><td>Hizalanma</td><td>1</td><td>Komşularla aynı yöne gitmek</td></tr>
+<tr><td>Birleşme</td><td>2</td><td>Sürüden kopmamak</td></tr>
+<tr><td><b>Kaçma</b></td><td><b>4</b></td><td>Oyuncudan (6 m) ve drondan (4 m) uzaklaşmak; en yüksek ağırlık, çünkü sürüyü gütmeyi bu sağlar</td></tr>
+<tr><td>Engelden kaçınma</td><td>3</td><td>Duvara çarpmamak</td></tr>
+<tr><td>Bölgede kalma</td><td>3</td><td>Odanın sınırından dönmek</td></tr>
+<tr><td>Şarj alanından uzak durma</td><td>2</td><td>Yalnızca sürü sakinken: görev kendiliğinden bitmesin</td></tr>
+<tr><td>Gezinme hızı</td><td>1</td><td>Tehdit yokken yavaşlamak</td></tr>
+<tr><td>Gezinme</td><td>0,3</td><td>Doğal görünen küçük sapmalar</td></tr></table>
+<p><b>Neden?</b> Oyuncunun sürüyü arkadan iterek gütmesi gerekiyor. Yakındaki ajanlar kaçar, birleşme ve hizalanma kuvvetleri diğerlerini de peşlerinden götürür. Komşuları bulmak için 3 m'lik kareli bir ızgara kullanıyoruz; böylece her ajan bütün sürüyü taramaz.</p>
+<p><b>Alternatif: lideri takip.</b> Yazması daha kolaydır, ama oyuncunun yalnızca lideri kovalaması yeterdi. Lider bir engele takılınca sürü de dururdu. <b>Bedeli:</b> sonuç tek bir kuraldan okunmaz, ağırlıkları deneyerek ayarlamak gerekir.</p>
+<p><b>Ölçüm (otomatik test, 45 saniye sınırı):</b> sürü, dron yardım ederken 8 denemenin 8'inde, dron olmadan 3'ünde şarj alanına güdüldü. Kimse dokunmadan geçen 8 denemenin (3'er dakika) hiçbirinde görev kendiliğinden bitmedi. Şarj alanı kuralından önce bu, 6 denemenin 4'ünde oluyordu.</p>
+<p class="kod">Kod: Flock.cs, FlockAgent.cs, SpatialGrid.cs, SteeringBehaviors.cs</p>
+</section>
+
+<section class="yeni">
+<h2>5. Hırsız: hedefe yönelik eylem planlama (GOAP)</h2>
+<p><b>Nasıl çalışır?</b> Hırsızın hedefi çekirdekle kaçmaktır. Planlayıcı, koşulu sağlanan eylemleri dener ve hedefe ulaşan <b>en ucuz</b> diziyi seçer.</p>
+<table><tr><th>Eylem</th><th>Ön koşul</th><th>Etki</th><th style="width:11%">Maliyet</th></tr>
+<tr><td>Kartı al</td><td>yok</td><td>kart var</td><td>1</td></tr>
+<tr><td>Ana kapıyı aç</td><td>kart var</td><td>kasa açık, kart kullanıldı</td><td>1</td></tr>
+<tr><td>Menfezi aç</td><td>yok</td><td>kasa açık</td><td>4</td></tr>
+<tr><td>Çekirdeği al</td><td>kasa açık</td><td>çekirdek var</td><td>1</td></tr>
+<tr><td>Çıkışa kaç</td><td>çekirdek var</td><td>kaçtı (hedef)</td><td>1</td></tr></table>
+<svg viewBox="0 0 680 158">
+<g fill="none" stroke="#555" stroke-width="1.6"><path d="M130 44H156" marker-end="url(#m)"/><path d="M280 44C330 44 330 76 366 76" marker-end="url(#m)"/><path d="M280 114C330 114 330 86 366 86" marker-end="url(#m)"/><path d="M490 81H526" marker-end="url(#m)"/></g>
+<g stroke="#157a4a" fill="#e6f6ee" stroke-width="1.6"><rect x="10" y="24" width="120" height="40" rx="8"/><rect x="158" y="24" width="122" height="40" rx="8"/></g>
+<rect x="158" y="94" width="122" height="40" rx="8" fill="#fdf1e2" stroke="#a85a00" stroke-width="1.6"/>
+<g stroke="#777" fill="#f4f4f5" stroke-width="1.6"><rect x="368" y="61" width="122" height="40" rx="8"/><rect x="528" y="61" width="122" height="40" rx="8"/></g>
+<g text-anchor="middle"><text x="70" y="49">Kartı al</text><text x="219" y="49">Ana kapıyı aç</text><text x="219" y="119">Menfezi aç</text><text x="429" y="86">Çekirdeği al</text><text x="589" y="86">Çıkışa kaç</text></g>
+<text class="k" x="10" y="15">Ana plan: 1 + 1 + 1 + 1 = 4</text><text class="k" x="10" y="152">Yan plan: 4 + 1 + 1 = 6 (ana plan engellenince seçilir)</text>
+</svg>
+<p>Oyuncu kartın ya da kapının 3 m yakınında durursa o eylem kullanılamaz ve hırsız yeniden plan yapar. Oyuncuyu görünce planı kesip saklanması planlayıcının dışında, ayrı bir kuraldır.</p>
+<p><b>Neden?</b> Bu odanın oyunu, hırsızın yolunu kapatmak üzerine kurulu. GOAP'ta "kart engellenirse menfeze git" diye bir satır yok; hırsız bu yolu eylemlerin koşullarından kendisi çıkarıyor. Yeni bir yol eklemek için yeni bir eylem yazmak yeter.</p>
+<p><b>Alternatif: durum makinesi.</b> Beş eylemle yapılabilirdi, ama her engel için hangi adıma dönüleceğini elle yazmamız gerekirdi. Yeni bir yol eklenince eski geçişler de değişirdi. <b>Bedeli:</b> eylem sayısı arttıkça denenen dizi sayısı hızla büyür ve hırsızın ne yapacağını önceden görmek zorlaşır. Bu yüzden F1 ekranında etkin planı gösteriyoruz.</p>
+<p class="kod">Kod: GoapPlanner.cs, GoapAction.cs, WorldState.cs, Thief.cs ve beş eylem dosyası</p>
+</section>
+
+<section class="yeni">
+<h2>6. Destek dronu, karar: davranış ağacı</h2>
+<svg viewBox="0 0 680 190">
+<g fill="none" stroke="#555" stroke-width="1.6"><path d="M340 46V66M85 86V66H595V86M255 66V86M425 66V86"/></g>
+<rect x="240" y="8" width="200" height="38" rx="8" fill="#eaf2fc" stroke="#1f5fae" stroke-width="1.6"/>
+<g stroke-width="1.6"><rect x="10" y="86" width="150" height="66" rx="8" fill="#fde9e7" stroke="#b3261e"/><rect x="180" y="86" width="150" height="66" rx="8" fill="#fdf1e2" stroke="#a85a00"/><rect x="350" y="86" width="150" height="66" rx="8" fill="#e6f6ee" stroke="#157a4a"/><rect x="520" y="86" width="150" height="66" rx="8" fill="#f4f4f5" stroke="#777"/></g>
+<g text-anchor="middle"><text class="b" x="340" y="32">Kök (Selector)</text><text class="b" x="85" y="108">1. Müdahale</text><text class="b" x="255" y="108">2. Uyarı</text><text class="b" x="425" y="108">3. Görev rolü</text><text class="b" x="595" y="108">4. İzle</text>
+<text class="k" x="85" y="126">ihtiyaç Çok ise</text><text class="k" x="85" y="142">odaya özgü yardım</text><text class="k" x="255" y="126">ihtiyaç Orta ise</text><text class="k" x="255" y="142">balon + işine devam</text><text class="k" x="425" y="126">odada görevi varsa</text><text class="k" x="425" y="142">göreve özgü iş</text><text class="k" x="595" y="126">hiçbiri değilse</text><text class="k" x="595" y="142">oyuncunun yanında</text></g>
+<path d="M30 172H650" stroke="#555" stroke-width="1.6" marker-end="url(#m)"/><text class="k" x="340" y="187" text-anchor="middle">öncelik azalır</text>
+</svg>
+<p><b>Nasıl çalışır?</b> Ağaç her fizik adımında kökten başlar, soldan sağa ilk uygun dalı çalıştırır. İhtiyaç artınca Müdahale, alttaki işi kendiliğinden keser.</p>
+<p><b>Neden?</b> Dronun işleri doğal olarak önem sırasına dizilir: önce acil yardım, sonra uyarı, sonra normal görev. Ağaç beş odada da aynıdır; yalnızca odaya özgü rol sınıfı değişir. Kökün bu dört dallı yapısını proje şartnamesi de istiyor.</p>
+<p><b>Alternatif: durum makinesi.</b> Dört dalın her birinden diğer üçüne geçilebilir: 4 × 3 = 12 geçiş. Yeni dal eklenince sayı daha da artar. Ağaçta yeni işi doğru sıraya koymak yeter. <b>Bedeli:</b> koşullar her adımda yeniden denetlenir. Tek dron ve az koşul olduğu için bu yük küçüktür.</p>
+<p class="kod">Kod: SupportDrone.cs, Selector.cs, Sequence.cs, Characters/Drone/Roles klasörü</p>
+</section>
+
+<section>
+<h2>7. Destek dronu, yardım ihtiyacı: bulanık mantık</h2>
+<p><b>Nasıl çalışır?</b> Üç girdi iki aşamada 0–100 arası bir ihtiyaca dönüşür. 40 ve üstü Orta (Uyarı), 65 ve üstü Çok (Müdahale) sayılır.</p>
+<div class="iki"><div><table><tr><th>1. aşama: can</th><th>Tehdit yakın</th><th>Orta</th><th>Uzak</th></tr>
+<tr><td>Düşük</td><td>Çok</td><td>Çok</td><td>Orta</td></tr><tr><td>Orta</td><td>Çok</td><td>Orta</td><td>Az</td></tr><tr><td>Yüksek</td><td>Çok</td><td>Az</td><td>Az</td></tr></table></div>
+<div><table><tr><th>2. aşama: anlık ihtiyaç</th><th>İlerlemesiz süre kısa</th><th>Orta</th><th>Uzun</th></tr>
+<tr><td>Az</td><td>Az</td><td>Orta</td><td>Çok</td></tr><tr><td>Orta</td><td>Orta</td><td>Orta</td><td>Çok</td></tr><tr><td>Çok</td><td>Çok</td><td>Çok</td><td>Çok</td></tr></table></div></div>
+<p><b>Neden?</b> "Can az", "tehdit yakın" gibi ifadelerin keskin sınırı yoktur. Örneğin 10 m'deki tehdit yarı yarıya hem "yakın" hem "orta" sayılır, ihtiyaç da buna göre yumuşak değişir. Kurallar cümle gibi okunur. İki aşama sayesinde 27 yerine 18 kural yeter.</p>
+<p><b>Neden ağırlık merkezi?</b> Sonuca çalışan bütün kurallar katkı verir. Maksimumların ortalaması yöntemi en güçlü kümeye bakar; en güçlü küme değiştiğinde sonuç sıçrar.</p>
+<p><b>Alternatif: sabit sınırlı if.</b> "Tehdit 8 m'den yakınsa yardım et" deseydik 7,9 m'de tam yardım, 8,1 m'de hiç yardım olurdu. Üç girdiyi birlikte düşünmek için de iç içe birçok if gerekirdi. <b>Bedeli:</b> kümelerin ve eşiklerin sınırlarını elle ayarlamak gerekir. Eşikte titremeyi önlemek için 5 puanlık bir geri düşme payı da ekledik.</p>
+<p class="kod">Kod: HelpNeed.cs, FuzzyModule.cs, FuzzyVariable.cs, FuzzySet.cs</p>
+</section>
+</body></html>
