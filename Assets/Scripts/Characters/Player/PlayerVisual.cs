@@ -1,10 +1,11 @@
 using UnityEngine;
 
-// Oyuncunun görünümü: gövde yüksekliği ve modun rengi. NoiseRing ve PlayerHud aynı rengi CurrentColor'dan okur.
-[RequireComponent(typeof(PlayerController), typeof(CharacterController))]
+// Oyuncunun görünümü: sessiz yürürken eğilir, sırt lambası modun rengini alır. NoiseRing ve PlayerHud aynı rengi CurrentColor'dan okur.
+[RequireComponent(typeof(PlayerController))]
 public class PlayerVisual : MonoBehaviour
 {
-    public Renderer visual;                 // gövde (kapsül)
+    public HumanoidVisual model;
+    public Renderer lamp;                   // sırt çantasındaki lamba
     public Color idleColor = new Color(0.2f, 0.4f, 0.95f);
     public Color walkColor = new Color(0.9f, 0.8f, 0.2f);
     public Color sprintColor = new Color(0.95f, 0.2f, 0.2f);
@@ -13,14 +14,10 @@ public class PlayerVisual : MonoBehaviour
     public Color CurrentColor { get; private set; }
 
     PlayerController pc;
-    CharacterController cc;
-    MaterialPropertyBlock block;
 
     void Awake()
     {
         pc = GetComponent<PlayerController>();
-        cc = GetComponent<CharacterController>();
-        block = new MaterialPropertyBlock();
     }
 
     void LateUpdate()
@@ -33,11 +30,7 @@ public class PlayerVisual : MonoBehaviour
             _ => idleColor
         };
 
-        // Gövde yüksekliği CharacterController'ı izler (kapsül mesh'i 2 birim yüksekliğinde)
-        visual.transform.localScale = new Vector3(1f, cc.height * 0.5f, 1f);
-        visual.transform.localPosition = cc.center;
-        visual.GetPropertyBlock(block);
-        block.SetColor("_BaseColor", CurrentColor);
-        visual.SetPropertyBlock(block);
+        model.crouch = pc.Mode == PlayerController.MoveMode.Sneak ? 1f : 0f;
+        lamp.material.color = CurrentColor;
     }
 }

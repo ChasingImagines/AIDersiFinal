@@ -15,6 +15,7 @@ public class ThiefMover : MonoBehaviour
     public Transform visual;
     public float crawlScale = 0.35f;            // menfezde sürünürken boy oranı
     public float stunTilt = 70f;                // sersemleyince yana yatma açısı (derece)
+    public float stunHeight = 0.55f;            // yatarken gövde ortasının yükseklik oranı (havada kalmasın)
 
     public bool InVent => agent.isOnOffMeshLink;
     public bool Stuck => stuckTimer >= stuckTime;
@@ -22,6 +23,7 @@ public class ThiefMover : MonoBehaviour
     NavMeshAgent agent;
     NavMeshPath path;
     float normalSpeed, stuckTimer;
+    bool lying;
     Vector3 startPosition, visualPosition, visualScale;
     Quaternion startRotation;
 
@@ -83,12 +85,16 @@ public class ThiefMover : MonoBehaviour
         agent.Move(away.normalized * (minPlayerDistance - away.magnitude));
     }
 
-    public void Tilt(bool stunned) => visual.localRotation = Quaternion.Euler(0f, 0f, stunned ? stunTilt : 0f);
+    public void Tilt(bool stunned)
+    {
+        lying = stunned;
+        visual.localRotation = Quaternion.Euler(0f, 0f, stunned ? stunTilt : 0f);
+    }
 
     void LateUpdate()
     {
         float s = InVent ? crawlScale : 1f;
         visual.localScale = new Vector3(visualScale.x, visualScale.y * s, visualScale.z);
-        visual.localPosition = new Vector3(visualPosition.x, visualPosition.y * s, visualPosition.z);
+        visual.localPosition = new Vector3(visualPosition.x, visualPosition.y * (lying ? stunHeight : s), visualPosition.z);
     }
 }

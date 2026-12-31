@@ -22,7 +22,8 @@ public class TimedBarrier : MonoBehaviour
 
     public NavMeshObstacle obstacle;
     public Collider blocker;
-    public Renderer visual;
+    public Renderer visual;                     // presin kapladığı alan buradan ölçülür
+    public Renderer lamp;                       // duruma göre renk değiştiren ışıklar
     public Color closedColor = Color.red;
     public Color warningColor = new Color(1f, 0.5f, 0f);
     public Color openColor = Color.green;
@@ -69,7 +70,7 @@ public class TimedBarrier : MonoBehaviour
     {
         Current = next;
         timer = 0f;
-        visual.material.color = next == Phase.Up ? openColor : next == Phase.Warning ? warningColor : closedColor;
+        lamp.material.color = next == Phase.Up ? openColor : next == Phase.Warning ? warningColor : closedColor;
     }
 
     void SetClosed(bool closed)
