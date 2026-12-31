@@ -8,22 +8,35 @@ public interface IInteractable
     void Interact(GameObject who);
 }
 
-// E tuşuna basınca menzildeki en yakın IInteractable'ı çalıştırır.
+// E'ye basılı tutularak yapılan işler (konsol, elektrik panosu): basılı kaldıkça Hold çağrılır.
+public interface IHoldInteractable : IInteractable
+{
+    void Hold(float dt);
+}
+
+// E tuşuna basınca menzildeki en yakın IInteractable'ı çalıştırır; basılı tutulan işi bırakılana ya da uzaklaşılana kadar sürdürür.
 public class Interactor : MonoBehaviour
 {
     public InputActionAsset actions;
     public float range = 2f;
 
     InputAction interact;
+    IHoldInteractable held;                     // E basılıyken sürdürülen iş
     readonly Collider[] hits = new Collider[16];
 
     void Awake() => interact = actions.FindActionMap("Player", true).FindAction("Interact", true);
 
     void Update()
     {
-        if (!interact.WasPressedThisFrame()) return;
-        IInteractable target = FindNearest();
-        if (target != null) target.Interact(gameObject);
+        if (interact.WasPressedThisFrame())
+        {
+            IInteractable target = FindNearest();
+            held = target as IHoldInteractable;
+            if (target != null) target.Interact(gameObject);
+        }
+        if (held == null) return;
+        if (interact.IsPressed() && held.CanInteract && InRange(held)) held.Hold(Time.deltaTime);
+        else held = null;
     }
 
     IInteractable FindNearest()
@@ -39,5 +52,13 @@ public class Interactor : MonoBehaviour
             if (d < bestDistance) { bestDistance = d; best = candidate; }
         }
         return best;
+    }
+
+    bool InRange(IInteractable target)
+    {
+        int count = Physics.OverlapSphereNonAlloc(transform.position, range, hits);
+        for (int i = 0; i < count; i++)
+            if (hits[i].GetComponentInParent<IInteractable>() == target) return true;
+        return false;
     }
 }

@@ -33,7 +33,7 @@ public static class GoapPlanner
 
             var state = new WorldState(parent.state);
             state.Apply(action.Effects);
-            var node = new Node { parent = parent, state = state, action = action, cost = parent.cost + action.cost };
+            var node = new Node { parent = parent, state = state, action = action, cost = parent.cost + action.TotalCost };
             if (best != null && node.cost >= best.cost) continue;      // daha ucuz plan zaten var
 
             if (state.Satisfies(goal)) best = node;

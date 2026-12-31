@@ -9,6 +9,6 @@ public static class TaskList
         "Bozuk robotlara görünme, kapının gücünü aç (E) ve çık",
         "Üç kaçak yaratığı da köşeye sıkıştırıp yakala (E)",
         "Ateş böceklerini şarj alanına sür, iki şalteri aç (E)",
-        "Nükleer çekirdeği konsoldan kapat ya da hırsızı yakala (E)"
+        "Çekirdeği konsoldan kapat (E basılı) ya da hırsızı yakala"
     };
 }

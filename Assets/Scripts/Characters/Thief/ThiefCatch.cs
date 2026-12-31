@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Oda 5'in ikinci kazanma yolu: oyuncu, çekirdeği taşıyan hırsızı E ile yakalar; çekirdek yerine döner.
-// Hırsız çekirdeği almadan yakalanamaz (yoksa oda, hırsızın planı görülmeden biterdi).
+// Oyuncu hırsıza yaklaşıp E'ye basınca: çekirdek ondaysa yakalanır ve oda kazanılır;
+// değilse sersemler, kartı düşürür ve oyuncuya zaman kazandırır (Thief.Stun).
 [RequireComponent(typeof(Thief))]
 public class ThiefCatch : MonoBehaviour, IInteractable
 {
@@ -9,6 +9,11 @@ public class ThiefCatch : MonoBehaviour, IInteractable
 
     void Awake() => thief = GetComponent<Thief>();
 
-    public bool CanInteract => thief.HasCore && !thief.GoalReached;
-    public void Interact(GameObject who) => thief.GetCaught();
+    public bool CanInteract => thief.HasCore ? !thief.GoalReached : thief.CanBeStunned;
+
+    public void Interact(GameObject who)
+    {
+        if (thief.HasCore) thief.GetCaught();
+        else thief.Stun();
+    }
 }
