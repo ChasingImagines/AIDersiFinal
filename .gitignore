@@ -81,3 +81,7 @@ graphify-out/
 # Kişisel Claude ayarları
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Blender yedekleri ve Python önbelleği
+*.blend1
+__pycache__/

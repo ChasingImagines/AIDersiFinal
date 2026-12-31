@@ -12,9 +12,9 @@ Görünüm: low-poly bilim kurgu, soluk gri ve lacivert yüzeyler, pas ve kir. P
 | Model | Adet | Ölçü | Öncelik | Animasyon | Not |
 |---|---|---|---|---|---|
 | Teknisyen (oyuncu) | 1 | 1 × 2 × 1 | 1 | Durma, yürüme, koşma, eğilerek yürüme | Tulum, kask, sırt çantası. Mavi ağırlıklı: kamera uzakta, hemen seçilmeli |
-| Bozuk güvenlik robotu (bekçi) | 1 model, sahnede 2 | 1 × 2 × 1 | 1 | Durma, yürüme, ateş etme | Kolunda silah, tek gözü ya da göğsü ışıklı. Hangi yöne baktığı üstten belli olmalı |
+| ✅ Bozuk güvenlik robotu (bekçi) | 1 model, sahnede 2 | yaklaşık 1,5 × 1,7 × 1,8 | 1 | Kodla: `GuardVisual` | Yapıldı: dört bacaklı paslı robot, kollarında çift namlulu silah. `Art/scripts/guard_robot.py` |
 | Destek dronu | 1 | 0,5 × 0,3 × 0,5 | 1 | Gerekmez, pervane kodla dönebilir | Eski ama dost görünüşlü, camgöbeği ışık. Ön tarafı belli olmalı |
-| Kaçak yaratık | 1 model, sahnede 3 | 0,8 × 1 × 0,8 | 1 | Koşma, durma | Deney kafesinden kaçmış küçük canlı ya da böcek robot |
+| ✅ Kaçak yaratık | 1 model, sahnede 3 | 0,8 × 1 × 0,8 | 1 | Kodla: `RunawayVisual` | Yapıldı: erimiş, çığlık atan deney hamuru. `Art/scripts/lab_creature.py` |
 | Hırsız | 1 | 1 × 2 × 1 | 1 | Durma, yürüme, iş yapma, sersemleme | Kapüşonlu ya da maskeli, mor ağırlıklı. Menfezden geçerken alçalıyor |
 | Ateş böceği | 1 model, sahnede 12 | 0,4 × 0,4 × 0,4 | 2 | Gerekmez | Parlayan küçük küre ya da minik dron. Az poligon: sayı performans ölçümünde 100'e çıkabilir |
 
@@ -71,4 +71,6 @@ Süsler duvar diplerine konur. Yürünen yere konursa NavMesh'i, saklanma yerler
 3. **Hikâye nesneleri:** çekirdek, konsollar, pres, kasa.
 4. **Süsler ve ışık.**
 
-Kaynak ararken önce CC0 lisanslı low-poly setlere bakın (ör. Kenney, Quaternius). Pakette bulunmayan küçük parçalar (lazer kafası, elektrik panosu, şalter, çekirdek) Blockbench'te yapılabilir.
+Kaynak ararken önce CC0 lisanslı low-poly setlere bakın (ör. Kenney, Quaternius). Kendi modellerimiz Blender'da `Art/scripts/modelkit.py` ile yapılır: paslı turkuaz metal, pas, yosun ve parlak camgöbeği renkleri ortak olduğu için hepsi birbirine uyar.
+
+Yeniden üretmek için: `blender -b --python Art/scripts/guard_robot.py`

@@ -13,6 +13,8 @@ public class GuardWeapon
     public float bulletSpeed = 18f;         // m/sn
     public float muzzleHeight = 1f;         // merminin çıktığı yükseklik (m)
 
+    public float LastShotTime { get; private set; } = float.NegativeInfinity;   // GuardVisual tepme için okur
+
     float timer;
 
     // Yeni hedef: önce nişan al
@@ -25,6 +27,7 @@ public class GuardWeapon
         float distance = SteeringBehaviors.Flat(target.position - shooter.position).magnitude;
         if (timer > 0f || distance > range) return;
         timer = fireInterval;
+        LastShotTime = Time.time;
         Vector3 muzzle = shooter.position;
         muzzle.y = muzzleHeight;
         Vector3 aim = target.position + SteeringBehaviors.Flat(targetVelocity) * (distance / bulletSpeed);
