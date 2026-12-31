@@ -9,12 +9,33 @@ OUT = os.path.join(ROOT, "Assets", "Models")
 
 # ad: (renk, metalik, pürüz, pas miktarı 0-1, ışıma)
 MATS = {
-    "paint":  ("5E8285", 0.75, 0.50, 0.42, 0),
-    "steel":  ("8A8F92", 0.95, 0.38, 0.25, 0),
-    "dark":   ("2B3136", 0.85, 0.55, 0.15, 0),
-    "rust":   ("8C4A30", 0.55, 0.78, 0.60, 0),
-    "yellow": ("D8A022", 0.45, 0.55, 0.38, 0),
+    "paint":  ("4F8488", 0.55, 0.50, 0.30, 0),
+    "steel":  ("8E979C", 0.80, 0.38, 0.0, 0),
+    "dark":   ("2A3138", 0.60, 0.55, 0.0, 0),
+    "rust":   ("B0593A", 0.40, 0.62, 0.0, 0),
+    "yellow": ("DDA52A", 0.35, 0.50, 0.12, 0),
     "red":    ("FF3A1C", 0.0, 0.30, 0.0, 1),
+    "lamp":   ("FFFFFF", 0.0, 0.30, 0.0, 0),      # rengi oyunda kod verir (Lamp.mat)
+    "purple": ("9A4DF0", 0.0, 0.20, 0.0, 0.35),
+    "amber":  ("FFB347", 0.0, 0.30, 0.0, 1),
+    "liquid": ("1C8F8C", 0.0, 0.10, 0.0, 0.45),
+    "slime":  ("3F9A45", 0.0, 0.12, 0.0, 0.10),
+    "slime2": ("6CC24A", 0.0, 0.10, 0.0, 0.15),
+    "screen": ("0E3B42", 0.1, 0.20, 0.0, 0.50),
+    "copper": ("BF7044", 0.70, 0.42, 0.0, 0),
+    "wall":   ("49666E", 0.45, 0.58, 0.18, 0),
+    "ground": ("525D66", 0.50, 0.55, 0.0, 0),
+    "floor2": ("4A545B", 0.45, 0.60, 0.0, 0),
+    "leaf":   ("42B086", 0.0, 0.65, 0.0, 0),
+    "leaf2":  ("2B8068", 0.0, 0.70, 0.0, 0),
+    "suit":   ("2F6DB8", 0.0, 0.75, 0.0, 0),
+    "suit2":  ("244B80", 0.0, 0.80, 0.0, 0),
+    "vest":   ("F07F22", 0.0, 0.65, 0.0, 0),
+    "helmet": ("F2B705", 0.0, 0.45, 0.0, 0),
+    "boot":   ("26292E", 0.0, 0.70, 0.0, 0),
+    "hood":   ("4B3270", 0.0, 0.85, 0.0, 0),
+    "hood2":  ("2C2142", 0.0, 0.85, 0.0, 0),
+    "skin":   ("D9A07A", 0.0, 0.60, 0.0, 0),
     "cyan":   ("45E6DC", 0.0, 0.30, 0.0, 1),
     "flesh":  ("E08A4C", 0.0, 0.34, 0.0, 0),
     "flesh2": ("C25F3C", 0.0, 0.40, 0.0, 0),
@@ -24,6 +45,7 @@ MATS = {
     "tongue": ("D4566A", 0.0, 0.28, 0.0, 0),
 }
 NAMES = list(MATS)
+PLATE = 7.0          # zemindeki büyük plakanın kenarı (m)
 
 
 def rgb(hexa):
@@ -40,8 +62,9 @@ def frame(p0, p1, up=(0, 0, 1)):
 
 
 class Model:
-    def __init__(self, name):
-        self.name, self.parts, self.bm = name, [], bmesh.new()
+    def __init__(self, name, grain=1.0):
+        """grain: leke sıklığı; büyük parçalarda küçültülür ki lekeler benek gibi durmasın."""
+        self.grain = grain; self.name, self.parts, self.bm = name, [], bmesh.new()
         self.layer = self.bm.faces.layers.int.new("part")
         self.current = 0
 
@@ -113,7 +136,7 @@ class Model:
         me = bpy.data.meshes.new(self.name); self.bm.to_mesh(me)
         ob = bpy.data.objects.new(self.name, me); bpy.context.collection.objects.link(ob)
         bpy.context.view_layer.objects.active = ob; ob.select_set(True)
-        for n in NAMES: me.materials.append(material(n))
+        for n in NAMES: me.materials.append(material(n, self.grain, sum(map(ord, self.name)) * 1.37))
         bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.003)
         bpy.ops.object.mode_set(mode="OBJECT")
@@ -122,10 +145,11 @@ class Model:
         print("TRIS", self.name, sum(len(p.vertices) - 2 for p in me.polygons))
 
     def bake(self, size):
-        scene = bpy.context.scene; scene.render.engine = "CYCLES"; scene.cycles.samples = 12
+        scene = bpy.context.scene; scene.render.engine = "CYCLES"
         scene.render.bake.margin = 6
         maps = {}
         for ch in ("Color", "Metal", "Smooth", "Glow"):
+            scene.cycles.samples = 8 if ch == "Color" else 3
             img = bpy.data.images.new(ch, size, size); img.colorspace_settings.name = "sRGB" if ch in ("Color", "Glow") else "Non-Color"
             for m in self.ob.data.materials:
                 nt = m.node_tree; t = nt.nodes["Bake"]; t.image = img; nt.nodes.active = t
@@ -163,8 +187,8 @@ class Model:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "Art", self.name + ".blend"))
 
 
-def material(name):
-    """Pişirme malzemesi: boya + pas lekesi + aşınmış kenar + yukarıda yosun + köşe gölgesi."""
+def material(name, grain=1.0, seed=0.0):
+    """Pişirme malzemesi: sade boya + birkaç büyük pas lekesi + aşınmış kenar + köşe gölgesi."""
     color, metal, rough, rust, glow = MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, L = nt.nodes, nt.links
     def node(kind, **kw):
@@ -183,41 +207,81 @@ def material(name):
             if hasattr(v, "node"): L.new(v, s)
             else: s.default_value = v
         return n.outputs[0]
-    def noise(scale, detail=2.0):
-        n = node("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = detail
-        L.new(pos, n.inputs["Vector"]); return n.outputs[0]
+    def noise(scale, detail=2.0, stretch=None):
+        n = node("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale * grain; n.inputs["Detail"].default_value = detail
+        v = moved.outputs[0]
+        if stretch:                                                             # deseni bir eksende uzatır (akma izi)
+            k = node("ShaderNodeVectorMath", operation="MULTIPLY"); L.new(v, k.inputs[0]); k.inputs[1].default_value = stretch; v = k.outputs[0]
+        L.new(v, n.inputs["Vector"]); return n.outputs[0]
     def step(v, edge, soft=0.02):
         return math_("DIVIDE", math_("SUBTRACT", v, edge - soft), 2 * soft)
     geo = node("ShaderNodeNewGeometry"); pos = node("ShaderNodeTexCoord").outputs["Object"]
-    ao = node("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.12; ao.samples = 8
+    moved = node("ShaderNodeVectorMath", operation="ADD"); L.new(pos, moved.inputs[0]); moved.inputs[1].default_value = (0, 0, seed)
+    ao = node("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = 0.12 / grain; ao.samples = 4
     shade = math_("ADD", math_("MULTIPLY", ao.outputs["AO"], 0.55), 0.45)
 
-    base = mix(math_("MULTIPLY", step(noise(5), 0.52), 0.30 if not glow else 0), rgb(color), mix(1, rgb(color), (.55, .6, .65, 1), "MULTIPLY"))
-    met, rgh = metal, rough
-    if rust:
-        r = step(noise(7, 4), 0.72 - rust * 0.40, 0.012)                        # keskin kenarlı pas lekesi
-        tone = mix(step(noise(16, 3), 0.5), rgb("6E3524"), rgb("9C5230"))
-        base = mix(r, base, tone)
-        bev = node("ShaderNodeBevel", samples=6); bev.inputs["Radius"].default_value = 0.012
+    # Sade yüzey: tek renk + çok hafif, büyük ton farkı. Ayrıntıyı doku değil, şekil verir.
+    base = mix(math_("MULTIPLY", step(noise(1.1), 0.5, 0.12), 0.16 if not glow else 0), rgb(color), mix(1, rgb(color), (.55, .6, .65, 1), "MULTIPLY"))
+    met, rgh, shine = metal, rough, None
+    if metal and name != "ground":                                              # yukarıdan aşağı akmış soluk kir izleri
+        base = mix(math_("MULTIPLY", step(noise(2.6, 3, (1, 1, 0.10)), 0.55, 0.07), 0.24), base, rgb("2E2A28"))
+    if rust:                                                                    # az sayıda büyük pas lekesi, kenarı koyu
+        patch = noise(1.6, 3)
+        base = mix(math_("MULTIPLY", step(patch, 0.75 - rust * 0.40, 0.015), 0.75), base, rgb("5C3527"))
+        r = math_("MULTIPLY", step(patch, 0.79 - rust * 0.40, 0.015), 0.9)
+        base = mix(r, base, rgb("A85A33"))
+        met = math_("SUBTRACT", metal, math_("MULTIPLY", r, metal * 0.75))
+        rgh = math_("ADD", rough, math_("MULTIPLY", r, 0.25))
+    if metal and name != "ground":                                              # açık renk, düzgün aşınmış kenar
+        bev = node("ShaderNodeBevel", samples=4); bev.inputs["Radius"].default_value = 0.012 / grain
         dot = node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
         L.new(bev.outputs[0], dot.inputs[0]); L.new(geo.outputs["Normal"], dot.inputs[1])
-        edge = math_("MULTIPLY", step(math_("SUBTRACT", 1.0, dot.outputs["Value"]), 0.035, 0.02), step(noise(22), 0.42, 0.05))
-        base = mix(edge, base, rgb("B9BEBB" if name != "rust" else "D98A55"))   # boyası dökülmüş kenar
-        up = node("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], up.inputs[0])
-        moss = math_("MULTIPLY", step(up.outputs["Z"], 0.6, 0.1), step(noise(9, 3), 0.63, 0.01))
-        base = mix(moss, base, rgb("3E8F62"))
-        met = math_("MULTIPLY", math_("SUBTRACT", metal, math_("MULTIPLY", r, metal * 0.75)), math_("SUBTRACT", 1.0, moss))
-        rgh = math_("ADD", math_("ADD", rough, math_("MULTIPLY", r, 0.3)), math_("MULTIPLY", moss, 0.3))
+        base = mix(math_("MULTIPLY", step(math_("SUBTRACT", 1.0, dot.outputs["Value"]), 0.035, 0.02), math_("ADD", 0.12, math_("MULTIPLY", step(noise(2.4, 3), 0.50, 0.03), 0.55))), base, rgb("C9D2D0"))
+    if name == "ground":
+        base, rgh, shine = ground(node, L, math_, mix, noise, step, pos, base, rough)
     if not glow: base = mix(1, base, node_rgb(node, L, shade), "MULTIPLY")
     def out(label, v):
         n = node("ShaderNodeMixRGB", name=label); n.inputs[0].default_value = 0
         if hasattr(v, "node"): L.new(v, n.inputs[1])
         else: n.inputs[1].default_value = v if isinstance(v, tuple) else (v, v, v, 1)
     out("Color", base); out("Metal", met)
-    out("Smooth", math_("SUBTRACT", 1.0, rgh)); out("Glow", rgb(color) if glow else (0, 0, 0, 1))
+    out("Smooth", math_("SUBTRACT", 1.0, rgh)); out("Glow", shine or tuple(c * glow for c in rgb(color)[:3]) + (1,))
     node("ShaderNodeTexImage", name="Bake"); node("ShaderNodeEmission", name="Emit"); node("ShaderNodeOutputMaterial", name="Out")
     L.new(N["Emit"].outputs[0], N["Out"].inputs[0])
     return m
+
+
+def ground(node, L, math_, mix, noise, step, pos, base, rough):
+    """28 x 28 m oda zemini: ortası sade; duvar dibinde koyulaşır, köşelerde yosun birikir ve hafifçe parlar."""
+    xyz = node("ShaderNodeSeparateXYZ"); L.new(pos, xyz.inputs[0])
+    def absolute(v):
+        n = node("ShaderNodeMath", operation="ABSOLUTE"); L.new(v, n.inputs[0]); return n.outputs[0]
+    def ramp(v, a, b):
+        n = node("ShaderNodeMapRange"); L.new(v, n.inputs[0]); n.inputs[1].default_value = a; n.inputs[2].default_value = b; return n.outputs[0]
+    def plain(op, a, b):
+        n = node("ShaderNodeMath", operation=op); L.new(a, n.inputs[0]); L.new(b, n.inputs[1]); return n.outputs[0]
+    x, y = absolute(xyz.outputs["X"]), absolute(xyz.outputs["Y"])
+    edge = ramp(plain("MAXIMUM", x, y), 11.0, 14.0)
+    corner = ramp(plain("ADD", x, y), 16.0, 26.5)
+    spread = math_("ADD", math_("MULTIPLY", noise(0.45, 3), 0.75), math_("ADD", math_("MULTIPLY", corner, 0.46), math_("MULTIPLY", edge, 0.16)))
+    outer, inner = step(spread, 0.57, 0.012), step(spread, 0.65, 0.012)
+    # 7 x 7 m'lik büyük plakalar: her birinin tonu çok az farklı, araları ince ve soluk çizgi
+    cell = node("ShaderNodeVectorMath", operation="SCALE"); L.new(pos, cell.inputs[0]); cell.inputs["Scale"].default_value = 1 / PLATE
+    whole = node("ShaderNodeVectorMath", operation="FLOOR"); L.new(cell.outputs[0], whole.inputs[0])
+    flat = node("ShaderNodeVectorMath", operation="MULTIPLY"); L.new(whole.outputs[0], flat.inputs[0]); flat.inputs[1].default_value = (1, 1, 0)
+    tone = node("ShaderNodeTexWhiteNoise"); L.new(flat.outputs[0], tone.inputs["Vector"])
+    base = mix(math_("MULTIPLY", tone.outputs["Value"], 0.28), base, rgb("3C4750"))
+    for v in (x, y):
+        away = node("ShaderNodeMath", operation="PINGPONG"); L.new(v, away.inputs[0]); away.inputs[1].default_value = PLATE / 2
+        base = mix(math_("MULTIPLY", math_("SUBTRACT", 1.0, step(away.outputs[0], 0.045, 0.012)), 0.55), base, rgb("232A30"))
+    stain = math_("ADD", noise(0.22, 4), math_("MULTIPLY", edge, 0.08))          # tek tük büyük pas izi, duvar dibinde biraz daha çok
+    base = mix(math_("MULTIPLY", step(stain, 0.63, 0.012), 0.30), base, rgb("5C3B2E"))
+    base = mix(math_("MULTIPLY", step(stain, 0.67, 0.012), 0.45), base, rgb("95583A"))
+    rough = math_("ADD", rough - 0.12, math_("MULTIPLY", step(noise(0.5, 3), 0.5, 0.1), 0.24))   # yer yer parlak, yer yer mat metal
+    base = mix(math_("MULTIPLY", edge, 0.45), base, rgb("262D33"))
+    base = mix(math_("MULTIPLY", outer, 0.75), base, rgb("2F5A50"))
+    base = mix(inner, base, rgb("3B8068"))
+    return base, math_("ADD", rough, math_("MULTIPLY", outer, 0.25)), mix(inner, (0, 0, 0, 1), rgb("0E3A30"))
 
 
 def node_rgb(node, L, value):
@@ -237,20 +301,30 @@ def preview_material(maps):
     return m
 
 
-def preview(path, target, dist, views):
+def preview(path, target, dist, views, ground=0):
     """Kontrol için birkaç açıdan görüntü: views = (yön açısı, yükseklik açısı)."""
-    s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = 24; s.cycles.use_denoising = True
-    s.render.resolution_x = s.render.resolution_y = 640; s.view_settings.view_transform = "Standard"
+    s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = 8; s.cycles.use_denoising = True
+    s.render.resolution_x = s.render.resolution_y = 420; s.view_settings.view_transform = "Standard"
     s.world = s.world or bpy.data.worlds.new("w"); s.world.use_nodes = True
-    s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.16, 0.2, 0.24, 1); s.world.node_tree.nodes["Background"].inputs[1].default_value = 1.6
-    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 4; sun.rotation_euler = (0.7, 0.3, 0.6); bpy.context.collection.objects.link(sun)
-    bpy.ops.mesh.primitive_plane_add(size=8); g = bpy.context.object
+    s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.10, 0.13, 0.16, 1); s.world.node_tree.nodes["Background"].inputs[1].default_value = 1.6
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 2.6; sun.rotation_euler = (0.7, 0.3, 0.6); bpy.context.collection.objects.link(sun)
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, ground)); g = bpy.context.object
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); bpy.context.collection.objects.link(cam); s.camera = cam
     for i, (az, el) in enumerate(views):
         a, e = math.radians(az - 90), math.radians(el)
         cam.location = Vector(target) + dist * Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
         cam.rotation_euler = (Vector(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
         s.render.filepath = f"{path}_{i}.png"; bpy.ops.render.render(write_still=True)
+
+
+def finish(m, size=512):
+    """Dokuyu pişir, FBX yaz; "-- klasör" verilmişse kontrol görüntüsü de al."""
+    import sys
+    m.build(size); m.export()
+    if "--" in sys.argv:
+        pts = [o.matrix_world @ Vector(c) for o in bpy.data.objects if o.type == "MESH" for c in o.bound_box]
+        lo, hi = (Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max))
+        preview(os.path.join(sys.argv[-1], m.name), (lo + hi) / 2, (hi - lo).length * 1.7, [(28, 38)], lo.z - .01)
 
 
 def start():
