@@ -32,6 +32,7 @@ public static class EffectSetup
         Ambient("CrystalMotes", add, new Color(0.75f, 0.4f, 1f, 0.9f), 4f, 0.08f, 0.4f, 7f, -0.02f, new Vector3(2f, 0.6f, 2f));
         Ambient("ToxicFumes", smoke, new Color(0.7f, 1f, 0.45f, 0.32f), 4.5f, 2.4f, 0.4f, 11f, -0.025f, new Vector3(9f, 0.2f, 5f));
         Ambient("CoreMotes", add, new Color(0.3f, 0.95f, 1f, 1f), 1.8f, 0.10f, 0.9f, 22f, -0.05f, new Vector3(1f, 0.8f, 1f));
+        Swirl("HealMotes", new Color(0.05f, 0.28f, 1f, 1f), 1.4f, 0.24f, 1.4f, 45f, 0.85f, 3f);
         Jet("Steam", smoke, new Color(0.8f, 0.9f, 0.92f, 0.16f), 1.8f, 0.9f, 1.6f, 14f, -0.05f, 14f);
         Jet("PanelSparks", add, new Color(1f, 0.65f, 0.2f, 1f), 0.6f, 0.07f, 4f, 40f, 1.2f, 45f);
 
@@ -63,6 +64,18 @@ public static class EffectSetup
         if (!Create(AmbientFolder, name, m, color, life, size, speed, gravity, out ParticleSystem p)) return;
         var emission = p.emission; emission.rateOverTime = rate;
         Cone(p, angle);
+        Save(p, AmbientFolder, name);
+    }
+
+    // Karakterin çevresinde dönerek yükselen parçacıklar: radius çemberin yarıçapı (m), turn dönme hızı (radyan/sn)
+    static void Swirl(string name, Color color, float life, float size, float rise, float rate, float radius, float turn)
+    {
+        if (!Create(AmbientFolder, name, add, color, life, size, 0f, 0f, out ParticleSystem p)) return;
+        var emission = p.emission; emission.rateOverTime = rate;
+        var shape = p.shape; shape.shapeType = ParticleSystemShapeType.Circle; shape.radius = radius; shape.radiusThickness = 0.1f;
+        shape.rotation = new Vector3(90f, 0f, 0f);                              // çember yere yatık
+        var main = p.main; main.simulationSpace = ParticleSystemSimulationSpace.Local; main.playOnAwake = false;
+        var motion = p.velocityOverLifetime; motion.enabled = true; motion.y = rise; motion.orbitalY = turn;
         Save(p, AmbientFolder, name);
     }
 

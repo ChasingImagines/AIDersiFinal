@@ -12,7 +12,8 @@ public static class RoomLighting
     const float RoomSpacing = 36f, LampHeight = 8.5f, ConeAngle = 68f;          // m, m, derece
 
     static readonly Color Warm = new Color(1f, 0.74f, 0.45f), Cold = new Color(0.55f, 0.82f, 1f), Teal = new Color(0.25f, 0.95f, 0.85f),
-                          Red = new Color(1f, 0.16f, 0.08f), Green = new Color(0.45f, 1f, 0.25f), Violet = new Color(0.65f, 0.35f, 1f);
+                          Red = new Color(1f, 0.16f, 0.08f), Green = new Color(0.45f, 1f, 0.25f), Violet = new Color(0.65f, 0.35f, 1f),
+                          HealBlue = new Color(0.04f, 0.28f, 1f);
 
     // Tavan lambaları: oda, odanın ortasına göre x ve z, renk, şiddet, bozuk mu (arada kesilir)
     static readonly (int room, float x, float z, Color color, float power, bool broken)[] Lamps =
@@ -51,6 +52,7 @@ public static class RoomLighting
         Probes(root);
         FollowCore();
         WirePanel();
+        HealLight();
         EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
     }
 
@@ -105,6 +107,34 @@ public static class RoomLighting
         EditorUtility.SetDirty(panel);
     }
 
+    // Dronun can basarken oyuncuya tuttuğu mavi ışık (HealBeam)
+    static void HealLight()
+    {
+        var drone = Object.FindFirstObjectByType<SupportDrone>();
+        Transform holder = Replace(drone.transform, "SifaIsigi");
+        var beam = holder.gameObject.AddComponent<HealBeam>();
+        beam.drone = drone;
+        beam.spot = NewLight(holder, "Isik", holder.position, LightType.Spot, HealBlue, 260f, 9f);
+        beam.spot.spotAngle = 50f;
+        beam.shaft = new GameObject("Huzme").transform;
+        beam.shaft.SetParent(holder, false);
+        Transform cone = ShaftView(beam.shaft, HealBlue, 1.4f).transform;
+        Vector3 size = ShaftCone().bounds.size;         // boyu ve taban yarıçapı 1'e indirilir
+        cone.localScale = new Vector3(2f / size.x, 1f / size.y, 2f / size.z);
+        beam.motes = Spawn("HealMotes", holder, holder.position).GetComponent<ParticleSystem>();
+    }
+
+    static MeshRenderer ShaftView(Transform parent, Color color, float strength)
+    {
+        var shaft = new GameObject("Koni", typeof(MeshFilter), typeof(MeshRenderer));
+        shaft.transform.SetParent(parent, false);
+        shaft.GetComponent<MeshFilter>().sharedMesh = ShaftCone();
+        var view = shaft.GetComponent<MeshRenderer>();
+        view.sharedMaterial = ShaftMaterial(color, strength);
+        view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return view;
+    }
+
     static Transform Replace(Transform parent, string name)
     {
         Transform old = parent.Find(name);
@@ -125,13 +155,8 @@ public static class RoomLighting
         l.innerSpotAngle = ConeAngle * 0.45f;
         if (shadows) l.shadows = LightShadows.Hard;      // yumuşatmayı koninin kenarı zaten yapıyor
 
-        var shaft = new GameObject("Huzme", typeof(MeshFilter), typeof(MeshRenderer));
-        shaft.transform.SetParent(l.transform, false);
-        shaft.transform.rotation = Quaternion.identity;
-        shaft.GetComponent<MeshFilter>().sharedMesh = ShaftCone();
-        var view = shaft.GetComponent<MeshRenderer>();
-        view.sharedMaterial = ShaftMaterial(color);
-        view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        MeshRenderer view = ShaftView(l.transform, color, 0.09f);
+        view.transform.rotation = Quaternion.identity;
 
         if (!broken)                                    // sabit lamba: duran yüzeylere pişirilir, karakterleri canlı aydınlatır
         {
@@ -184,13 +209,13 @@ public static class RoomLighting
         return t;
     }
 
-    static Material ShaftMaterial(Color color)
+    static Material ShaftMaterial(Color color, float strength)
     {
         string path = $"Assets/Materials/Shaft_{ColorUtility.ToHtmlStringRGB(color)}.mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m != null) return m;
         m = new Material(Shader.Find("LastShift/LightShaft"));
-        m.SetColor("_Color", new Color(color.r, color.g, color.b, 0.09f));
+        m.SetColor("_Color", new Color(color.r, color.g, color.b, strength));
         AssetDatabase.CreateAsset(m, path);
         return m;
     }
