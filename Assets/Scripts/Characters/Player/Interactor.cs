@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public interface IInteractable
 {
     bool CanInteract { get; }
+    string Prompt { get; }                      // ekranda E'nin yanında yazar ("Kapıyı aç")
     void Interact(GameObject who);
 }
 
@@ -20,6 +21,8 @@ public class Interactor : MonoBehaviour
     public InputActionAsset actions;
     public float range = 2f;
 
+    public IInteractable Target { get; private set; }   // şu an E ile kullanılabilecek nesne (yoksa null)
+
     InputAction interact;
     IHoldInteractable held;                     // E basılıyken sürdürülen iş
     readonly Collider[] hits = new Collider[16];
@@ -28,11 +31,11 @@ public class Interactor : MonoBehaviour
 
     void Update()
     {
+        Target = FindNearest();
         if (interact.WasPressedThisFrame())
         {
-            IInteractable target = FindNearest();
-            held = target as IHoldInteractable;
-            if (target != null) target.Interact(gameObject);
+            held = Target as IHoldInteractable;
+            if (Target != null) Target.Interact(gameObject);
         }
         if (held == null) return;
         if (interact.IsPressed() && held.CanInteract && InRange(held)) held.Hold(Time.deltaTime);

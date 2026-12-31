@@ -25,7 +25,6 @@ public class ThiefRole : DroneRole
     [Range(0.1f, 1f)] public float slowMultiplier = 0.4f;
     public float blockHeight = 1.2f;
 
-    public float talkRange = 4f;                // oyuncu bu kadar yakınken E ipucunu gösterir (m)
 
     Transform post;                             // nöbet tuttuğu nesne
 
@@ -87,8 +86,7 @@ public class ThiefRole : DroneRole
         if (!Guardable(post)) post = ChoosePost();
         if (post == null) return NodeState.Failure;
         drone.Motor.MoveTo(post.position, drone.followSpeed, guardHeight);
-        bool offer = CanCommand && FlatDistance(transform.position, player.position) < talkRange;
-        drone.View.Inform((IsGuarding(post) ? "Nöbetteyim: " : "Nöbete gidiyorum: ") + PostName + (offer ? "\nE: öbür yeri koru" : ""));
+        drone.View.Inform((IsGuarding(post) ? "Nöbetteyim: " : "Nöbete gidiyorum: ") + PostName);
         return NodeState.Running;
     }
 

@@ -7,7 +7,7 @@ using UnityEngine;
 //          Dalların odaya özgü içeriği DroneRole bileşenlerindedir (GuideRole, StealthRole, ...).
 // Can:     DroneHealer. Her odada, hangi dal çalışırsa çalışsın, ihtiyaca göre can basar.
 // Hareket: DroneMotor (Vehicle + steering + NavMesh yolu).
-// Görsel:  DroneView (ipucu balonu, işaret halkası, F1 yazısı).
+// Görsel:  DroneView (söylediği ipucu, işaret halkası, F1 yazısı).
 // Çarpıştırıcısı yalnızca tetikleyicidir (E ile konuşmak için): oyuncuyu itmez, bekçilerin görüşünü kesmez.
 [RequireComponent(typeof(DroneMotor), typeof(HelpNeed), typeof(DroneView))]
 public class SupportDrone : MonoBehaviour, IInteractable
@@ -57,7 +57,7 @@ public class SupportDrone : MonoBehaviour, IInteractable
                 new ActionNode("Göreve özgü yardım", () => Role.Intervene())),
             new Sequence("Uyarı",
                 new ConditionNode("İhtiyaç en az Orta mı?", () => Role != null && Need.Level != FuzzyLevel.Az),
-                new ActionNode("Balon", Warn),
+                new ActionNode("İpucu söyle", Warn),
                 new Selector("Uyarırken hareket", role, follow)),   // uyarırken işini bırakmaz
             role,
             follow);
@@ -131,5 +131,6 @@ public class SupportDrone : MonoBehaviour, IInteractable
     // ---- Etkileşim: oyuncu E ile dronla konuşur ----
 
     public bool CanInteract => Role != null && Role.CanCommand;
+    public string Prompt => "Dronu öbür yeri korumaya gönder";
     public void Interact(GameObject who) => Role.Command();
 }

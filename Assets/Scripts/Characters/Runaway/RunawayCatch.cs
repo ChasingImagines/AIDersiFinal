@@ -10,6 +10,7 @@ public class RunawayCatch : MonoBehaviour, IInteractable
 
     public bool IsCaught { get; private set; }
     public bool CanInteract => !IsCaught;
+    public string Prompt => "Kaçağı yakala";
 
     Vehicle vehicle;
     Vector3 startPosition;

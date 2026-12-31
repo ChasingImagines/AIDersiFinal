@@ -12,6 +12,7 @@ public class Reactor : MonoBehaviour, IInteractable
 
     public bool IsActive { get; private set; }
     public bool CanInteract => !IsActive;
+    public string Prompt => "Kapının gücünü aç";
 
     void Start()
     {

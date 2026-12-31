@@ -13,6 +13,7 @@ public class PowerSwitch : MonoBehaviour, IInteractable
 
     public bool IsOn { get; private set; }
     public bool CanInteract => !IsOn;
+    public string Prompt => "Şalteri aç";
 
     void Start()
     {

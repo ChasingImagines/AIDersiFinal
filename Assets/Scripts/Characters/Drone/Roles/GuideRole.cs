@@ -62,7 +62,7 @@ public class GuideRole : DroneRole
         if (waiting) drone.Motor.Hold();
         else drone.Motor.MoveTo(goal.position, guideSpeed, drone.flyHeight, true);
 
-        if (PlayerAtClosedDoor) drone.View.Inform("E: kapıyı aç");
+        if (PlayerAtClosedDoor) drone.View.Inform("Buradan çıkacağız, kapıyı aç");
         return NodeState.Running;
     }
 

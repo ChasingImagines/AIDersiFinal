@@ -18,10 +18,11 @@ public class CoreConsole : MonoBehaviour, IHoldInteractable, IProgress
     public bool Locked { get; private set; }
     public bool Ready => thief.VaultTampered && !thief.HasCore && !thief.Caught;
     public bool CanInteract => !Locked && Ready && !panel.Broken;
+    public string Prompt => "Çekirdeği kapat";
 
     public float Progress => shutdown.Progress;
     public string ProgressText => Locked || !Ready ? "" : panel.Broken ? "GÜÇ YOK: panoyu onar"
-        : Progress > 0f ? $"Çekirdek kapanıyor %{Progress * 100f:0}" : "E (basılı): çekirdeği kapat";
+        : Progress > 0f ? $"Çekirdek kapanıyor %{Progress * 100f:0}" : "Çekirdeği kapat";
     public Color ProgressColor => new Color(0.1f, 0.7f, 0.9f);
 
     void Start() => CheckpointManager.Instance.RoomRestarted += OnRoomRestarted;

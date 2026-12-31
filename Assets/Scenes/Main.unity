@@ -3687,53 +3687,6 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
---- !u!1 &380296563
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 380296565}
-  - component: {fileID: 380296564}
-  m_Layer: 8
-  m_Name: Hint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &380296564
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 380296563}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StateLabel
-  characterSize: 0.12
-  fontSize: 48
-  alwaysVisible: 1
---- !u!4 &380296565
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 380296563}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.5, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1120460384}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &385282166
 GameObject:
   m_ObjectHideFlags: 0
@@ -5615,6 +5568,7 @@ MonoBehaviour:
   areaName: Leak
   areaCost: 5
   slowMultiplier: 0.4
+  debugTop: 155
 --- !u!114 &646856880
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5773,6 +5727,8 @@ GameObject:
   - component: {fileID: 665457212}
   - component: {fileID: 665457211}
   - component: {fileID: 665457210}
+  - component: {fileID: 665457214}
+  - component: {fileID: 665457213}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -5839,8 +5795,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e933fcfb3c19afad981d25b9c366cf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EndScreen
-  fontSize: 28
   background: {r: 0, g: 0, b: 0, a: 0.85}
+  tableSize: {x: 620, y: 48}
 --- !u!114 &665457211
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5853,9 +5809,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a12f9a5c06a03db78ea20065e156dc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskHud
-  fontSize: 20
-  size: {x: 680, y: 60}
-  top: 90
+  size: {x: 720, y: 78}
 --- !u!114 &665457212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5870,6 +5824,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameProgress
   console: {fileID: 1735130481}
   thief: {fileID: 1637799451}
+--- !u!114 &665457213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665457206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb7c1886ee02f3bd5a6778de57316c7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StartScreen
+  background: {r: 0.02, g: 0.03, b: 0.05, a: 0.94}
+--- !u!114 &665457214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665457206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f572e857afd0f53fabb75b838b37832, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomTitle
+  duration: 2
+  fadeTime: 0.6
+  top: 250
+  failColor: {r: 1, g: 0.35, b: 0.3, a: 1}
 --- !u!1 &693733354
 GameObject:
   m_ObjectHideFlags: 0
@@ -6174,9 +6157,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StateLabel
-  characterSize: 0.15
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!1 &701553210
 GameObject:
   m_ObjectHideFlags: 0
@@ -8358,9 +8341,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StateLabel
-  characterSize: 0.15
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!1 &1017998845
 GameObject:
   m_ObjectHideFlags: 0
@@ -8754,9 +8737,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StateLabel
-  characterSize: 0.1
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!4 &1116741829
 Transform:
   m_ObjectHideFlags: 0
@@ -8793,6 +8776,7 @@ GameObject:
   - component: {fileID: 1120460386}
   - component: {fileID: 1120460385}
   - component: {fileID: 1120460394}
+  - component: {fileID: 1120460395}
   m_Layer: 8
   m_Name: DestekDronu
   m_TagString: Untagged
@@ -8857,7 +8841,6 @@ Transform:
   - {fileID: 1197020550}
   - {fileID: 1116741829}
   - {fileID: 2006429766}
-  - {fileID: 380296565}
   - {fileID: 8686711}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8887,7 +8870,6 @@ MonoBehaviour:
   blockRadius: 3
   slowMultiplier: 0.4
   blockHeight: 1.2
-  talkRange: 4
 --- !u!114 &1120460386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9024,8 +9006,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b8b6c21293d62b24a2f5a6f4cffde9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DroneDebugPanel
-  size: {x: 720, y: 100}
-  margin: 20
+  maxWidth: 580
+  fontSize: 17
 --- !u!114 &1120460392
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9163,12 +9145,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DroneView
   label: {fileID: 1116741828}
-  hint: {fileID: 380296564}
   marker: {fileID: 1666026746}
   markerHeight: 0.1
   infoColor: {r: 1, g: 1, b: 1, a: 1}
   warnColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   interveneColor: {r: 1, g: 0.5, b: 0.1, a: 1}
+--- !u!114 &1120460395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120460381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f5cd3ba1600c9520b9771924d6c6c4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DroneSubtitle
+  bottom: 1050
+  maxWidth: 640
+  fontSize: 24
 --- !u!1 &1129195342
 GameObject:
   m_ObjectHideFlags: 0
@@ -9446,9 +9442,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AIDersiFinal.UI.Debug.StateLabel
-  characterSize: 0.15
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!1 &1152695014
 GameObject:
   m_ObjectHideFlags: 0
@@ -10832,6 +10828,7 @@ GameObject:
   - component: {fileID: 1248009623}
   - component: {fileID: 1248009622}
   - component: {fileID: 1248009621}
+  - component: {fileID: 1248009624}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -10973,13 +10970,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb3b362daf454b4b78fb841935c00e7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHud
-  fontSize: 22
-  healthBar:
-    serializedVersion: 2
-    x: 20
-    y: 56
-    width: 220
-    height: 22
+  drone: {fileID: 1120460382}
+  size: {x: 370, y: 122}
+  rowHeight: 34
+  healthColor: {r: 0.35, g: 0.85, b: 0.45, a: 1}
+  lowHealthColor: {r: 0.95, g: 0.25, b: 0.2, a: 1}
+  noiseColor: {r: 1, g: 0.75, b: 0.25, a: 1}
   hitColor: {r: 1, g: 0, b: 0, a: 0.35}
   hitFlashTime: 0.35
 --- !u!114 &1248009622
@@ -11108,6 +11104,19 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!114 &1248009624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1248009611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cfb191fd963bc43d831386af2191f42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractHud
+  bottom: 880
 --- !u!1 &1248340045
 GameObject:
   m_ObjectHideFlags: 0
@@ -13615,9 +13624,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StateLabel
-  characterSize: 0.15
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!1001 &1522255225
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14622,9 +14631,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProgressBar
   height: 1.8
-  size: {x: 280, y: 26}
-  fontSize: 15
-  background: {r: 0, g: 0, b: 0, a: 0.75}
+  size: {x: 270, y: 50}
 --- !u!208 &1604807750
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -15182,9 +15189,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProgressBar
   height: 2.6
-  size: {x: 280, y: 26}
-  fontSize: 15
-  background: {r: 0, g: 0, b: 0, a: 0.75}
+  size: {x: 270, y: 50}
 --- !u!114 &1637799459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16711,9 +16716,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProgressBar
   height: 1.8
-  size: {x: 280, y: 26}
-  fontSize: 15
-  background: {r: 0, g: 0, b: 0, a: 0.75}
+  size: {x: 270, y: 50}
 --- !u!1 &1737744255
 GameObject:
   m_ObjectHideFlags: 0
@@ -18925,9 +18928,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AIDersiFinal.UI.Debug.StateLabel
-  characterSize: 0.15
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!1 &2006429765
 GameObject:
   m_ObjectHideFlags: 0
@@ -19516,9 +19519,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StateLabel
-  characterSize: 0.15
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!1 &2057191329
 GameObject:
   m_ObjectHideFlags: 0
@@ -20011,9 +20014,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9cded096e9fdfe692166416c1a0bbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AIDersiFinal.UI.Debug.StateLabel
-  characterSize: 0.1
-  fontSize: 48
-  alwaysVisible: 0
+  fontSize: 18
+  maxWidth: 620
+  edge: 300
 --- !u!1 &2129956182
 GameObject:
   m_ObjectHideFlags: 0

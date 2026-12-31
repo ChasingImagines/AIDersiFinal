@@ -15,9 +15,10 @@ public class FusePanel : MonoBehaviour, IHoldInteractable, IProgress
     public bool Broken { get; private set; }
     public bool CanBeBroken => !Broken && Time.time >= protectedUntil;
     public bool CanInteract => Broken;
+    public string Prompt => "Panoyu onar";
 
     public float Progress => repair.Progress;
-    public string ProgressText => Broken ? "E (basılı): panoyu onar" : "";
+    public string ProgressText => Broken ? "Pano bozuk" : "";
     public Color ProgressColor => new Color(1f, 0.6f, 0.1f);
 
     float protectedUntil;

@@ -10,6 +10,7 @@ public class ThiefCatch : MonoBehaviour, IInteractable
     void Awake() => thief = GetComponent<Thief>();
 
     public bool CanInteract => thief.HasCore ? !thief.GoalReached : thief.CanBeStunned;
+    public string Prompt => thief.HasCore ? "Hırsızı yakala" : "Hırsızı sersemlet";
 
     public void Interact(GameObject who)
     {

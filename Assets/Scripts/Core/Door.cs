@@ -14,6 +14,7 @@ public class Door : MonoBehaviour, IInteractable
 
     public bool IsOpen { get; private set; }
     public bool CanInteract => !locked;
+    public string Prompt => IsOpen ? "Kapıyı kapat" : "Kapıyı aç";
 
     Quaternion closedRotation, openRotation;
 
