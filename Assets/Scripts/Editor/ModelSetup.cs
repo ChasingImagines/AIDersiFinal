@@ -23,14 +23,16 @@ public static class ModelSetup
         foreach (string folder in AssetDatabase.GetSubFolders(ModelFolder))
         {
             string name = Path.GetFileName(folder);
+            TextureSettings(folder, name);
+            Material material = ModelMaterial(folder, name);
             if (System.Array.IndexOf(OwnPrefab, name) >= 0) continue;
-            ImportSettings(folder, name);
-            BuildPrefab(name, ModelMaterial(folder, name), lamp);
+            MeshSettings(folder, name);
+            BuildPrefab(name, material, lamp);
         }
         AssetDatabase.SaveAssets();
     }
 
-    static void ImportSettings(string folder, string name)
+    static void TextureSettings(string folder, string name)
     {
         var mask = (TextureImporter)AssetImporter.GetAtPath($"{folder}/{name}_MetalSmooth.png");
         if (mask.sRGBTexture)                       // metalik ve pürüzsüzlük renk değil, sayıdır
@@ -44,6 +46,10 @@ public static class ModelSetup
             normal.textureType = TextureImporterType.NormalMap;
             normal.SaveAndReimport();
         }
+    }
+
+    static void MeshSettings(string folder, string name)
+    {
         var model = (ModelImporter)AssetImporter.GetAtPath($"{folder}/{name}.fbx");
         if (model.preserveHierarchy && model.generateSecondaryUV) return;        // daha önce ayarlanmış
         model.generateSecondaryUV = true;           // pişen ışık için ikinci UV
@@ -68,7 +74,7 @@ public static class ModelSetup
         m.SetTexture("_EmissionMap", Map("Glow"));
         m.SetColor("_EmissionColor", Color.white * GlowStrength);
         m.EnableKeyword("_EMISSION");
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;   // None olursa Unity parlamayı kapatır
         EditorUtility.SetDirty(m);
         return m;
     }
