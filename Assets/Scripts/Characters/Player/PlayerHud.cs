@@ -5,7 +5,7 @@ using UnityEngine;
 public class PlayerHud : MonoBehaviour
 {
     public SupportDrone drone;
-    public Vector2 size = new Vector2(370f, 122f);
+    public Vector2 panelSize = new Vector2(410f, 122f);
     public float rowHeight = 34f;
     public Color healthColor = new Color(0.35f, 0.85f, 0.45f);
     public Color lowHealthColor = new Color(0.95f, 0.25f, 0.2f);
@@ -30,11 +30,11 @@ public class PlayerHud : MonoBehaviour
         Ui.Begin();
         DrawHitFlash();
 
-        Ui.Box(new Rect(Ui.Margin, Ui.Margin, size.x, size.y), Ui.PanelColor);
+        Ui.Box(new Rect(Ui.Margin, Ui.Margin, panelSize.x, panelSize.y), Ui.PanelColor);
         DroneHealer healer = drone.healer;
         Color life = Color.Lerp(lowHealthColor, healthColor, health.Normalized);
         DrawRow(0, "CAN", health.Normalized, life, health.Current.ToString());
-        DrawRow(1, "DRON", healer.Charge / healer.battery, Ui.Accent, healer.Active ? "+ can" : $"{healer.Charge:0}");
+        DrawRow(1, "DRON ŞARJI", healer.Charge / healer.battery, Ui.Accent, ChargeText(healer));
         DrawRow(2, "SES", noise.CurrentRadius / noise.sprintRadius, noiseColor, NoiseText);
     }
 
@@ -42,10 +42,14 @@ public class PlayerHud : MonoBehaviour
     void DrawRow(int row, string title, float value, Color color, string text)
     {
         float y = Ui.Margin + 10f + row * rowHeight;
-        Ui.Text(new Rect(Ui.Margin + 14f, y, 60f, rowHeight), title, 17, Ui.Dim);
-        Ui.Bar(new Rect(Ui.Margin + 74f, y + rowHeight / 2f - 6f, 140f, 12f), value, color);
-        Ui.Text(new Rect(Ui.Margin + 226f, y, size.x - 230f, rowHeight), text, 17, Color.white);
+        Ui.Text(new Rect(Ui.Margin + 14f, y, 110f, rowHeight), title, 17, Ui.Dim);
+        Ui.Bar(new Rect(Ui.Margin + 130f, y + rowHeight / 2f - 6f, 130f, 12f), value, color);
+        Ui.Text(new Rect(Ui.Margin + 272f, y, panelSize.x - 276f, rowHeight), text, 17, Color.white);
     }
+
+    // Şarj, dronun oyuncuya bu odada daha ne kadar can basabileceğidir
+    static string ChargeText(DroneHealer healer) =>
+        healer.Active ? "can basıyor" : healer.Charge <= 0f ? "bitti" : $"{healer.Charge:0} can";
 
     // F1 açıkken bekçilerin duyma mesafesi de yazılır
     string NoiseText
