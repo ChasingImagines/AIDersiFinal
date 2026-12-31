@@ -1,11 +1,14 @@
+using System.Linq;
 using UnityEngine;
 
-// Oda 3 (Kovalamaca): kaçağın öbür tarafına geçer ve kaçış yönünü kapatır. Kaçak drondan da kaçınır (Runaway.helper),
+// Oda 3 (Kovalamaca): odada birkaç kaçak vardır; dron her an oyuncuya en yakın olanla ilgilenir (runaway).
+// Onun öbür tarafına geçer ve kaçış yönünü kapatır. Kaçak drondan da kaçınır (Runaway.helper),
 // ama dron onu yakalayamaz: yakalamak oyuncunun işidir (E).
 // Müdahale: kaçak bir engelin arkasına saklanınca o noktayı oyuncuya gösterir.
 public class RunawayRole : DroneRole
 {
-    public Runaway runaway;
+    public Runaway[] runaways;
+    public float switchMargin = 2f;             // başka kaçak bu kadar daha yakın değilse hedef değiştirmez (m)
 
     [Header("Yolu kapatma")]
     public float interceptLead = 3f;            // kaçağın kaçış yönünde bu kadar önü (m)
@@ -18,29 +21,51 @@ public class RunawayRole : DroneRole
     [Header("Saklandığı yeri gösterme")]
     public float markHeight = 3f;               // üstten gösterir, kaçağı ürkütmez
 
+    Runaway runaway;                            // ilgilendiği kaçak
     Vehicle runawayVehicle;
     Vector3 escapeDirection;                    // yumuşatılmış kaçış yönü
 
     protected override void Awake()
     {
         base.Awake();
-        runawayVehicle = runaway.GetComponent<Vehicle>();
+        Choose(runaways[0]);
     }
 
-    public override void ResetRole() => escapeDirection = Vector3.zero;
+    public override void ResetRole() => Choose(runaways[0]);
+
+    void FixedUpdate()
+    {
+        if (drone.Role != this || LeftCount == 0) return;
+        Runaway nearest = runaways.Where(r => r.isActiveAndEnabled).OrderBy(Distance).First();
+        if (nearest != runaway && (!Loose || Distance(nearest) < Distance(runaway) - switchMargin)) Choose(nearest);
+    }
+
+    void Choose(Runaway next)
+    {
+        runaway = next;
+        runawayVehicle = next.GetComponent<Vehicle>();
+        escapeDirection = Vector3.zero;
+    }
+
+    float Distance(Runaway r) => FlatDistance(r.transform.position, player.position);
+    int LeftCount => runaways.Count(r => r.isActiveAndEnabled);
 
     bool Loose => runaway.isActiveAndEnabled;   // yakalanınca nesne kapanır
 
     // Kaçak oyuncudan kaçarken dron yolunu kapatır; saklanırken ya da dolaşırken ürkütmez
     public bool Blocking => isActiveAndEnabled && drone.Role == this && Loose && runaway.CurrentMode == Runaway.Mode.Kac;
 
-    // Tek adım yakalamaktır, ara ilerleme yok: süre odaya girişten sayılır, yakalanınca durur
-    public override bool TimerPaused => !Loose;
+    const float CatchStep = 10f;                // HelpNeed.progressMargin'den büyük: her yakalama ilerleme sayılır
+
+    // Her yakalanan kaçak bir ilerlemedir; hepsi yakalanınca süre durur
+    public override float Progress => (runaways.Length - LeftCount) * CatchStep;
+    public override bool TimerPaused => LeftCount == 0;
 
     public override NodeState Work()
     {
         if (!Loose) return NodeState.Failure;
         drone.Motor.MoveTo(InterceptPoint(), blockSpeed, blockHeight);
+        drone.View.Inform($"Kalan kaçak: {LeftCount}");
         return NodeState.Running;
     }
 
@@ -67,6 +92,6 @@ public class RunawayRole : DroneRole
         return NodeState.Running;
     }
 
-    public override string WarnText => Loose ? "Yaratığı köşeye sıkıştır, E ile yakala" : "";
-    public override string Status => !Loose ? "Kaçak yakalandı" : Blocking ? "Yolunu kapatıyor" : "Öbür tarafta bekliyor";
+    public override string WarnText => Loose ? $"Köşeye sıkıştır, E ile yakala (kalan: {LeftCount})" : "";
+    public override string Status => !Loose ? "Kaçaklar yakalandı" : Blocking ? "Yolunu kapatıyor" : "Öbür tarafta bekliyor";
 }

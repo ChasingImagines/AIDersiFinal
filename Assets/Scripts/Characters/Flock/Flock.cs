@@ -147,8 +147,9 @@ public class Flock : MonoBehaviour
     {
         if (!DebugView.Visible) return;
         string method = usePartitioning ? $"ızgara ({cellSize:0.#} m)" : "tümünü tara";
-        GUI.Label(new Rect(Screen.width - 330, 20, 320, 60),
-                  $"Sürü: {Agents.Count} ajan, komşu araması: {method}\nKare süresi: {averageFrameMs:0.0} ms ({1000f / averageFrameMs:0} FPS)");
+        Ui.Begin();
+        Ui.TextPanel(new Vector2(Ui.Width - Ui.Margin, Ui.Margin), new Vector2(1f, 0f),
+                  $"Sürü: {Agents.Count} ajan, komşu araması: {method}\nKare süresi: {averageFrameMs:0.0} ms ({1000f / averageFrameMs:0} FPS)", 17, Color.white);
     }
 
     // Scene görünümünde bölgeyi, doğma alanını ve ızgarayı çiz

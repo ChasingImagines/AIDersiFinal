@@ -1,4 +1,3 @@
-using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,11 +5,10 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(GameProgress))]
 public class EndScreen : MonoBehaviour
 {
-    public int fontSize = 28;
-    public Color background = new Color(0f, 0f, 0f, 0.85f);
+    public Color background = new Color(0.02f, 0.03f, 0.05f, 0.94f);
+    public Vector2 tableSize = new Vector2(620f, 48f);      // genişlik ve satır yüksekliği
 
     GameProgress progress;
-    GUIStyle style;
 
     void Awake() => progress = GetComponent<GameProgress>();
 
@@ -22,26 +20,31 @@ public class EndScreen : MonoBehaviour
     void OnGUI()
     {
         if (!progress.Finished) return;
-        if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = fontSize, alignment = TextAnchor.MiddleCenter };
-        style.normal.textColor = Color.white;
+        GUI.depth = -1;                     // diğer yazıların önünde
+        Ui.Begin();
+        Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), background, 0f);
+        Ui.Text(new Rect(0f, 150f, Ui.Width, 80f), "ÇEKİRDEK GÜVENDE", 60, Ui.Accent, TextAnchor.MiddleCenter);
+        Ui.Text(new Rect(0f, 235f, Ui.Width, 40f), "Görev tamamlandı", 26, Ui.Dim, TextAnchor.MiddleCenter);
 
-        Rect screen = new Rect(0f, 0f, Screen.width, Screen.height);
-        GUI.depth = -1;                     // diğer arayüz yazılarının önünde
-        GUI.color = background;
-        GUI.DrawTexture(screen, Texture2D.whiteTexture);
-        GUI.color = Color.white;
-        GUI.Label(screen, ResultText(), style);
+        float y = 330f;
+        for (int i = 0; i < TaskList.Names.Length; i++)
+            DrawRow(ref y, $"{i + 1}. {TaskList.Names[i]}", Clock(progress.RoomTimes[i]), Color.white);
+        y += 20f;
+        DrawRow(ref y, "Toplam süre", Clock(progress.TotalTime), Ui.Accent);
+        DrawRow(ref y, "Yakalanma sayısı", CheckpointManager.Instance.CaughtCount.ToString(), Ui.Accent);
+
+        Ui.Text(new Rect(0f, 830f, Ui.Width, 50f), "Yeniden oynamak için R", 28, Ui.Accent, TextAnchor.MiddleCenter);
     }
 
-    string ResultText()
+    // Solda ad, sağda değer olan bir tablo satırı
+    void DrawRow(ref float y, string title, string value, Color color)
     {
-        var text = new StringBuilder("GÖREV TAMAMLANDI\n\n");
-        for (int i = 0; i < TaskList.Names.Length; i++)
-            text.AppendLine($"Görev {i + 1}, {TaskList.Names[i]}: {Clock(progress.RoomTimes[i])}");
-        text.AppendLine($"\nToplam süre: {Clock(progress.TotalTime)}");
-        text.AppendLine($"Yakalanma sayısı: {CheckpointManager.Instance.CaughtCount}");
-        text.Append("\nR: yeniden oyna");
-        return text.ToString();
+        Rect row = new Rect((Ui.Width - tableSize.x) / 2f, y, tableSize.x, tableSize.y - 6f);
+        Ui.Box(row, Ui.TrackColor);
+        Rect text = new Rect(row.x + 20f, row.y, row.width - 40f, row.height);
+        Ui.Text(text, title, 24, color);
+        Ui.Text(text, value, 24, color, TextAnchor.MiddleRight);
+        y += tableSize.y;
     }
 
     // Saniyeyi dakika:saniye olarak yazar (75 → 01:15)

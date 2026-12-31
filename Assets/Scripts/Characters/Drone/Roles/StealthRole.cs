@@ -105,7 +105,7 @@ public class StealthRole : DroneRole
     }
 
     public override string WarnText => ThreatDistance < hideRange ? "Dikkat: bekçi yakında!"
-        : reactor.IsActive ? "Çıkış kapısı açıldı, oraya git" : "Reaktörü bul ve E ile çalıştır";
+        : reactor.IsActive ? "Çıkış kapısı açıldı, oraya git" : "Kapının güç konsolunu bul ve aç";
 
     public override string Status => hidden ? "Sessiz (oyuncu saklı)" : $"Sessiz, bekçi {guardDistance:0} m";
 }

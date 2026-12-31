@@ -1,9 +1,10 @@
 using UnityEngine;
 
-// Oda 5 (Hırsız): oyuncu dronun yanında E'ye basınca kendisine en yakın nesneyi (kart ya da kasa kapısı) korumaya
-// gider. Korunan nesne engellenmiş sayılır (Thief.Usable) ve hırsız yeniden plan yapar. Aynı nesne için ikinci E emri kaldırır.
-// Menfez korunamaz: hırsızın hep bir yolu kalır, dron odayı tek başına bitiremez.
-// Müdahale: hırsız kasaya girerken konsolu gösterir; çekirdekle kaçarken yolunu keser (hırsız yavaşlar, oyuncu E ile yakalar).
+// Oda 5 (Hırsız): kartın ya da kasa kapısının başında nöbet tutar. Yeri kendisi seçer: oyuncunun uzağında kalanı korur.
+// Oyuncu dronun yanında E'ye basarsa öbür yere geçer. Korunan yer engellenmiş sayılır (Thief.Usable) ve hırsız yeniden plan yapar.
+// Menfez ve pano korunamaz: hırsızın hep bir yolu kalır, dron odayı tek başına bitiremez.
+// Müdahale: pano bozuksa panoyu, hırsız kasaya girerken konsolu gösterir; bunu nöbet yerinden ayrılmadan yapar.
+// Hırsız çekirdekle kaçarken nöbeti bırakıp yolunu keser (hırsız yavaşlar, oyuncu E ile yakalar).
 public class ThiefRole : DroneRole
 {
     public Thief thief;
@@ -11,6 +12,8 @@ public class ThiefRole : DroneRole
     public Transform exit;                      // hırsızın kaçtığı yer
     public Transform keyCard;
     public Door vaultDoor;
+    public FusePanel panel;
+    public float catchRange = 3f;               // hırsız oyuncuya bu kadar yakınken E onu yakalamak içindir (m)
 
     [Header("Koruma")]
     public float guardRadius = 1.5f;            // nesneye bu kadar yakınken korur (m)
@@ -22,16 +25,17 @@ public class ThiefRole : DroneRole
     [Range(0.1f, 1f)] public float slowMultiplier = 0.4f;
     public float blockHeight = 1.2f;
 
-    Transform ordered;                          // korunması istenen nesne (null = emir yok)
 
-    public override void ResetRole() => ordered = null;
+    Transform post;                             // nöbet tuttuğu nesne
+
+    public override void ResetRole() => post = null;
 
     bool Active => isActiveAndEnabled && drone.Role == this;
     bool Over => console.Locked || thief.Caught || thief.GoalReached;
 
     // Hırsız bu iki değeri okur
     public bool IsGuarding(Transform target) =>
-        Active && ordered == target && target != null && FlatDistance(transform.position, target.position) < guardRadius;
+        Active && post == target && target != null && FlatDistance(transform.position, target.position) < guardRadius;
     public float ThiefSpeedMultiplier =>
         Active && thief.HasCore && FlatDistance(transform.position, thief.transform.position) < blockRadius ? slowMultiplier : 1f;
 
@@ -41,7 +45,7 @@ public class ThiefRole : DroneRole
         get
         {
             if (Over) return float.PositiveInfinity;
-            if (console.Ready || thief.HasCore) return 0f;
+            if (console.Ready || thief.HasCore || panel.Broken) return 0f;
             if (ThiefOpeningVault) return FlatDistance(thief.transform.position, thief.CurrentAction.target.position);
             return float.PositiveInfinity;
         }
@@ -52,49 +56,47 @@ public class ThiefRole : DroneRole
 
     public override bool TimerPaused => true;   // bu odada beklemek de bir taktiktir
 
-    // Kasaya girildiyse E tuşu konsolu kilitlemek ya da hırsızı yakalamak içindir; dron araya girip emir almaz
-    bool PlayerNeedsE => console.Ready || thief.HasCore;
+    // E tuşu o an konsol, pano ya da hırsız için gerekiyorsa dron araya girip emir almaz
+    bool PlayerNeedsE => console.Ready || thief.HasCore || panel.Broken
+        || FlatDistance(thief.transform.position, player.position) < catchRange;
 
-    public override bool CanCommand => !Over && !PlayerNeedsE && NearestGuardable() != null;
+    public override bool CanCommand => !Over && !PlayerNeedsE && Guardable(OtherPost);
 
-    public override void Command()
+    // Oyuncunun emri: öbür yere geç
+    public override void Command() => post = OtherPost;
+
+    Transform OtherPost => post == keyCard ? vaultDoor.transform : keyCard;
+
+    // Alınmamış kart ya da hâlâ kapalı kasa kapısı korunabilir
+    bool Guardable(Transform t) => t == keyCard ? keyCard.gameObject.activeSelf : t != null && !vaultDoor.IsOpen;
+
+    // Oyuncudan uzak olan: yakındakini oyuncu zaten kendisi koruyabilir
+    Transform ChoosePost()
     {
-        Transform target = NearestGuardable();
-        ordered = target == ordered ? null : target;
+        bool cardFarther = FlatDistance(player.position, keyCard.position) > FlatDistance(player.position, vaultDoor.transform.position);
+        Transform far = cardFarther ? keyCard : vaultDoor.transform;
+        Transform near = cardFarther ? vaultDoor.transform : keyCard;
+        return Guardable(far) ? far : Guardable(near) ? near : null;
     }
 
-    // Oyuncuya en yakın korunabilir nesne: alınmamış kart ya da hâlâ kapalı kasa kapısı
-    Transform NearestGuardable()
-    {
-        Transform card = keyCard.gameObject.activeSelf ? keyCard : null;
-        Transform door = !vaultDoor.IsOpen ? vaultDoor.transform : null;
-        if (card == null || door == null) return card != null ? card : door;
-        return FlatDistance(player.position, card.position) < FlatDistance(player.position, door.position) ? card : door;
-    }
-
-    string NameOf(Transform t) => t == keyCard ? "kart" : "kasa kapısı";
-
-    // Korunacak şey kalmadı: kart alındı ya da kasa açıldı
-    bool OrderIsOver => vaultDoor.IsOpen || ordered == keyCard && !keyCard.gameObject.activeSelf;
-
+    // Nöbet yerine git ve orada kal. Korunacak bir şey kalmadıysa Failure: ağaç oyuncuyu izlemeye geçer.
     public override NodeState Work()
     {
-        if (OrderIsOver) ordered = null;
         if (Over) return NodeState.Failure;
-        if (ordered != null)
-        {
-            drone.Motor.MoveTo(ordered.position, drone.followSpeed, guardHeight);
-            drone.View.Inform($"Koruyorum: {NameOf(ordered)}");
-            return NodeState.Running;
-        }
-        if (CanCommand) drone.View.Inform($"E: {NameOf(NearestGuardable())} için nöbet tutayım");
-        return NodeState.Failure;               // emir yok: oyuncuyu izle
+        if (!Guardable(post)) post = ChoosePost();
+        if (post == null) return NodeState.Failure;
+        drone.Motor.MoveTo(post.position, drone.followSpeed, guardHeight);
+        drone.View.Inform((IsGuarding(post) ? "Nöbetteyim: " : "Nöbete gidiyorum: ") + PostName);
+        return NodeState.Running;
     }
+
+    string PostName => post == keyCard ? "kart" : "kasa kapısı";
 
     public override NodeState Intervene()
     {
         if (thief.HasCore) return BlockThief();
-        if (console.Ready) return ShowConsole();
+        if (panel.Broken) return Show(panel.transform, "Pano bozuldu, onar (E basılı)!");
+        if (console.Ready) return Show(console.transform, "Çekirdeği buradan kapat (E basılı)!");
         return NodeState.Failure;
     }
 
@@ -106,13 +108,14 @@ public class ThiefRole : DroneRole
         return NodeState.Running;
     }
 
-    NodeState ShowConsole()
+    // Yeri halkayla işaretler. Nöbeti varsa yerinde kalır, yoksa oraya gider.
+    NodeState Show(Transform place, string text)
     {
-        drone.Motor.MoveTo(console.transform.position, drone.followSpeed, drone.flyHeight);
-        drone.View.PointAt(console.transform.position, "Çekirdeği buradan kilitle (E)!");
+        if (Work() == NodeState.Failure) drone.Motor.MoveTo(place.position, drone.followSpeed, drone.flyHeight);
+        drone.View.PointAt(place.position, text);
         return NodeState.Running;
     }
 
-    public override string WarnText => Over ? "" : "Hırsız kasaya giriyor, konsola git!";
-    public override string Status => ordered != null ? $"Nöbet: {NameOf(ordered)}" : "Emir bekliyor";
+    public override string WarnText => Over ? "" : panel.Broken ? "Pano bozuldu, konsolda güç yok!" : "Hırsız kasaya giriyor, konsola git!";
+    public override string Status => post != null ? $"Nöbet: {PostName}" : "Nöbet yok";
 }

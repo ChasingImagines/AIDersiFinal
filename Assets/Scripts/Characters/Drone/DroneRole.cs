@@ -25,7 +25,7 @@ public abstract class DroneRole : MonoBehaviour
     // ---- Davranış ağacının dalları ----
     public abstract NodeState Work();
     public abstract NodeState Intervene();
-    public abstract string WarnText { get; }                            // Uyarı dalının balonu ("" = söyleyecek şey yok)
+    public abstract string WarnText { get; }                            // Uyarı dalında söylediği ("" = söyleyecek şey yok)
 
     public virtual string Status => "";                                 // F1 yazısı
     public virtual void ResetRole() { }                                 // odaya girince ve oda sıfırlanınca

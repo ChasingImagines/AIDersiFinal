@@ -15,6 +15,10 @@ public abstract class GoapAction : MonoBehaviour
     public WorldState Effects { get; } = new WorldState();
     public virtual string ActionName => GetType().Name;
 
+    public string WorkText = "";               // yapılırken barda yazan yazı
+    public float ExtraCost { get; set; }        // ajanın o anki duruma göre eklediği maliyet (ör. oyuncu yakında)
+    public float TotalCost => cost + ExtraCost;
+
     // Sahneye bağlı ek koşul (kart yerinde mi, çekirdek kilitli mi...). Yapılamayan eylem plana alınmaz.
     public virtual bool IsAvailable => true;
 

@@ -1,16 +1,16 @@
 using UnityEngine;
 
-// Oda 3'ün kuralı: oyuncu kaçağa yaklaşıp E'ye basarsa onu yakalar ve çıkış kapısının kilidi açılır.
-// Oda sıfırlanınca kaçak başlangıç noktasına döner, kapı yeniden kilitlenir (Reactor ile aynı kalıp).
+// Oda 3'ün kuralı: oyuncu kaçağa yaklaşıp E'ye basarsa onu yakalar. Kapıyı RunawayDoor açar (hepsi yakalanınca).
+// Oda sıfırlanınca kaçak başlangıç noktasına döner.
 // Menzili oyuncunun Interactor bileşeni belirler; kaçağın CharacterController'ı onun bulduğu çarpıştırıcıdır.
 [RequireComponent(typeof(Vehicle))]
 public class RunawayCatch : MonoBehaviour, IInteractable
 {
     public int roomIndex = 2;                   // Oda 3 (sayım 0'dan başlar)
-    public Door exitDoor;
 
     public bool IsCaught { get; private set; }
     public bool CanInteract => !IsCaught;
+    public string Prompt => "Kaçağı yakala";
 
     Vehicle vehicle;
     Vector3 startPosition;
@@ -39,8 +39,6 @@ public class RunawayCatch : MonoBehaviour, IInteractable
     void SetCaught(bool caught)
     {
         IsCaught = caught;
-        exitDoor.locked = !caught;
-        if (!caught) exitDoor.SetOpen(false);
         vehicle.Stop();
         gameObject.SetActive(!caught);          // yakalanan kaçak sahneden kalkar (karantinaya alındı)
     }

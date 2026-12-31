@@ -19,6 +19,9 @@ public class MudZone : MonoBehaviour
     [Header("Oyuncu")]
     [Range(0.1f, 1f)] public float slowMultiplier = 0.4f;   // çamurdaki hız = normal hız × bu
 
+    [Header("Hata ayıklama (F1)")]
+    public float debugTop = 155f;               // yazının ekrandaki yeri
+
     public bool PlayerInside { get; private set; }
 
     Collider area;
@@ -57,11 +60,12 @@ public class MudZone : MonoBehaviour
         PlayerInside = false;
     }
 
-    // F1: çamur bilgisi (oyuncu yazısının altında)
+    // F1: çamur bilgisi (oyuncu panelinin altında)
     void OnGUI()
     {
         if (!DebugView.Visible) return;
-        GUI.Label(new Rect(20, 90, 500, 25),
-                  $"Çamur ({areaName}) alan maliyeti: {areaCost:0.#}  |  oyuncu çamurda: {(PlayerInside ? $"evet, hız ×{slowMultiplier:0.##}" : "hayır")}");
+        Ui.Begin();
+        Ui.TextPanel(new Vector2(Ui.Margin, debugTop), Vector2.zero,
+                  $"Çamur ({areaName}) alan maliyeti: {areaCost:0.#}  |  oyuncu çamurda: {(PlayerInside ? $"evet, hız ×{slowMultiplier:0.##}" : "hayır")}", 17, Color.white);
     }
 }

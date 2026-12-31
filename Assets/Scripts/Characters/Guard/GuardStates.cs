@@ -103,7 +103,7 @@ public class GuardSuspicious : State<Guard>
     }
 }
 
-// Kovala: oyuncunun gideceği yere koşar (Pursuit). Yakalama mesafesine girerse oda başarısız olur.
+// Kovala: oyuncunun gideceği yere koşar (Pursuit) ve gördüğü sürece ateş eder. Yakalama mesafesine girerse oda başarısız olur.
 public class GuardChase : State<Guard>
 {
     public override string Name => "Kovala";
@@ -113,6 +113,7 @@ public class GuardChase : State<Guard>
         g.Say(Name, Color.red);
         g.Agent.speed = g.chaseSpeed;
         g.Agent.isStopped = false;
+        g.weapon.StartAiming();
     }
 
     public override void Execute(Guard g)
@@ -122,6 +123,7 @@ public class GuardChase : State<Guard>
         // loseTime süre boyunca görmezse Ara'ya geçer
         if (Time.time - g.Vision.LastSeenTime > g.loseTime) { g.FSM.ChangeState(g.search); return; }
         g.Agent.SetDestination(g.PursuitPoint());
+        if (g.Vision.CanSeeTarget) g.Shoot();
     }
 }
 

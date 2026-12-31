@@ -12,7 +12,7 @@ public class GuideRole : DroneRole
     public float leakDistanceScale = 3f;        // sızıntı kovalamaz: 3 m'si bekçinin 9 m'si kadar tehlikeli sayılır
 
     [Header("Rehberlik")]
-    public float guideSpeed = 5f;               // yürüyüşten (4) biraz hızlı: öne geçip bekler (m/sn)
+    public float guideSpeed = 6f;               // yürüyüşten (5) biraz hızlı: öne geçip bekler (m/sn)
     public float waitDistance = 6f;             // oyuncu bundan uzaksa bekler (m)
     public float resumeDistance = 4f;           // beklerken oyuncu bu kadar yaklaşınca devam eder (m)
     public float doorHintDistance = 4f;         // oyuncu kapalı kapıya bu kadar yakınsa "E" ipucu (m)
@@ -62,7 +62,7 @@ public class GuideRole : DroneRole
         if (waiting) drone.Motor.Hold();
         else drone.Motor.MoveTo(goal.position, guideSpeed, drone.flyHeight, true);
 
-        if (PlayerAtClosedDoor) drone.View.Inform("E: kapıyı aç");
+        if (PlayerAtClosedDoor) drone.View.Inform("Buradan çıkacağız, kapıyı aç");
         return NodeState.Running;
     }
 

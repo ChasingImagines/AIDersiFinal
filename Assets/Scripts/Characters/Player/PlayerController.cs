@@ -10,7 +10,7 @@ public class PlayerController : MonoBehaviour
 
     public InputActionAsset actions;
     [Header("Hız (m/sn)")]
-    public float walkSpeed = 4f;
+    public float walkSpeed = 5f;
     public float sprintSpeed = 7f;
     public float sneakSpeed = 2f;
     public float minMoveSpeed = 0.3f;       // bu hızın altı "duruyor" sayılır

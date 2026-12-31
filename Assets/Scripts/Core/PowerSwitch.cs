@@ -6,13 +6,14 @@ using UnityEngine;
 public class PowerSwitch : MonoBehaviour, IInteractable
 {
     public int roomIndex = 3;                   // Oda 4 (sayım 0'dan başlar)
-    public Renderer body;
+    public Renderer body;                       // renk değiştiren lamba
     public Color offColor = Color.red;
     public Color onColor = Color.green;
     public float onGlow = 1.5f;                 // açıkken parlama şiddeti
 
     public bool IsOn { get; private set; }
     public bool CanInteract => !IsOn;
+    public string Prompt => "Şalteri aç";
 
     void Start()
     {
@@ -30,10 +31,7 @@ public class PowerSwitch : MonoBehaviour, IInteractable
     void SetOn(bool on)
     {
         IsOn = on;
-        Material m = body.material;
-        m.color = on ? onColor : offColor;
-        m.EnableKeyword("_EMISSION");
-        m.SetColor("_EmissionColor", on ? onColor * onGlow : Color.black);
+        body.material.color = on ? onColor * onGlow : offColor;
     }
 
     void OnRoomRestarted(int room)
