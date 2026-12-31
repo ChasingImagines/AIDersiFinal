@@ -22,6 +22,8 @@ public class Guard : MonoBehaviour
     public float arriveDistance = 0.8f;
     public float catchDistance = 1.2f;          // bu kadar yaklaşırsa oyuncu yakalanır
 
+    public GuardWeapon weapon = new GuardWeapon();
+
     [HideInInspector] public Vector3 suspectPosition;   // en son duyulan sesin yeri
 
     public readonly GuardPatrol patrol = new GuardPatrol();
@@ -71,6 +73,9 @@ public class Guard : MonoBehaviour
 
     // NavMeshAgent hedefe vardı mı?
     public bool Arrived() => !Agent.pathPending && Agent.remainingDistance <= arriveDistance;
+
+    // Oyuncuya ateş et (aralığı ve nişanı GuardWeapon tutar)
+    public void Shoot() => weapon.Tick(transform, Vision.target, targetBody.velocity);
 
     // Hedefe düz değil, birkaç saniye sonra olacağı yere gider (Hafta 9, Pursuit)
     public Vector3 PursuitPoint()

@@ -1,12 +1,14 @@
 using UnityEngine;
 
-// Ekranın sol üstüne oyuncunun modunu (koşuyor, sessiz yürüyor...) ve can çubuğunu çizer. OnGUI yalnızca yazı göstermek için; girdi okumaz.
+// Ekranın sol üstüne oyuncunun modunu (koşuyor, sessiz yürüyor...) ve can çubuğunu çizer; can gidince ekran kısa süre kızarır. OnGUI yalnızca yazı göstermek için; girdi okumaz.
 [RequireComponent(typeof(PlayerController), typeof(PlayerNoise), typeof(PlayerVisual))]
 [RequireComponent(typeof(PlayerHealth))]
 public class PlayerHud : MonoBehaviour
 {
     public int fontSize = 22;
     public Rect healthBar = new Rect(20f, 56f, 220f, 22f);
+    public Color hitColor = new Color(1f, 0f, 0f, 0.35f);
+    public float hitFlashTime = 0.35f;      // sn
 
     PlayerController pc;
     PlayerNoise noise;
@@ -24,6 +26,7 @@ public class PlayerHud : MonoBehaviour
 
     void OnGUI()
     {
+        DrawHitFlash();
         if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = fontSize, fontStyle = FontStyle.Bold };
         string text = pc.Mode switch
         {
@@ -37,6 +40,16 @@ public class PlayerHud : MonoBehaviour
         style.normal.textColor = Color.Lerp(look.CurrentColor, Color.white, 0.35f);
         GUI.Label(new Rect(20, 20, 700, 40), text, style);
         DrawHealth();
+    }
+
+    // Vurulunca ekran kızarır, hitFlashTime içinde söner
+    void DrawHitFlash()
+    {
+        float left = 1f - (Time.time - health.LastHitTime) / hitFlashTime;
+        if (left <= 0f) return;
+        GUI.color = new Color(hitColor.r, hitColor.g, hitColor.b, hitColor.a * left);
+        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+        GUI.color = Color.white;
     }
 
     // Koyu zemin üstünde cana göre kırmızıdan yeşile dönen çubuk

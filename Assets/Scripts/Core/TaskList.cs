@@ -5,10 +5,10 @@ public static class TaskList
 
     public static readonly string[] Goals =
     {
-        "Dronu izle, çıkış kapısını aç (E)",
-        "Bekçilere yakalanmadan reaktörü çalıştır (E), sonra kapıdan çık",
-        "Kaçak yaratığı köşeye sıkıştır ve yakala (E)",
+        "Dronu izle, sızıntıdan uzak dur, kapıyı aç (E)",
+        "Bozuk robotlara görünme, kapının gücünü aç (E) ve çık",
+        "Üç kaçak yaratığı da köşeye sıkıştırıp yakala (E)",
         "Ateş böceklerini şarj alanına sür, iki şalteri aç (E)",
-        "Hırsız kaçmadan çekirdeği konsoldan kilitle ya da onu yakala (E)"
+        "Nükleer çekirdeği konsoldan kapat ya da hırsızı yakala (E)"
     };
 }

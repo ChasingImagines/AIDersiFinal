@@ -31,6 +31,13 @@ public class DroneView : MonoBehaviour
 
     public void Warn(string text) => Say(text, warnColor);
 
+    // Balonda yazı varsa altına ekler (ör. uyarırken can da basıyorsa)
+    public void Add(string text)
+    {
+        if (hintText == "") Say(text, infoColor);
+        else hintText += "\n" + text;
+    }
+
     // Müdahale: noktayı halkayla işaretle ve balonla söyle
     public void PointAt(Vector3 point, string text)
     {

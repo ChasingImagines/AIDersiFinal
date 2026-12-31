@@ -5,6 +5,7 @@ using UnityEngine;
 // Karar:   davranış ağacı. Kök bir Selector'dür, dört dalı öncelik sırasıyla dener:
 //          1. Müdahale (ihtiyaç Çok)   2. Uyarı (ihtiyaç Orta)   3. Görev rolü   4. İzle
 //          Dalların odaya özgü içeriği DroneRole bileşenlerindedir (GuideRole, StealthRole, ...).
+// Can:     DroneHealer. Her odada, hangi dal çalışırsa çalışsın, ihtiyaca göre can basar.
 // Hareket: DroneMotor (Vehicle + steering + NavMesh yolu).
 // Görsel:  DroneView (ipucu balonu, işaret halkası, F1 yazısı).
 // Çarpıştırıcısı yalnızca tetikleyicidir (E ile konuşmak için): oyuncuyu itmez, bekçilerin görüşünü kesmez.
@@ -17,6 +18,9 @@ public class SupportDrone : MonoBehaviour, IInteractable
     public float followDistance = 2f;           // oyuncudan bu kadar uzakta durur (m)
     public float followSpeed = 7f;              // oyuncu koşarken de yetişsin (m/sn)
     public float flyHeight = 2.4f;              // oyuncunun başının üstü (m)
+
+    [Header("Can basma")]
+    public DroneHealer healer = new DroneHealer();
 
     public DroneMotor Motor { get; private set; }
     public HelpNeed Need { get; private set; }
@@ -78,6 +82,7 @@ public class SupportDrone : MonoBehaviour, IInteractable
         Role = System.Array.Find(roles, r => r.roomIndex == room);
         if (Role != null) Role.ResetRole();
         Need.ResetNeed();
+        healer.Recharge();
     }
 
     // Oyuncu odanın başına ışınlandı: dron da yanına gelir
@@ -94,7 +99,9 @@ public class SupportDrone : MonoBehaviour, IInteractable
         View.Clear();
         if (Role != null) UpdateNeed();
         root.Tick();
-        View.Show($"{TreePath}\nihtiyaç {Need.Value:0}");
+        healer.Tick(health, Need, Time.fixedDeltaTime);
+        if (healer.Active) View.Add("Can basıyorum");
+        View.Show($"{TreePath}\nihtiyaç {Need.Value:0}, batarya {healer.Charge:0}");
     }
 
     void UpdateNeed()
