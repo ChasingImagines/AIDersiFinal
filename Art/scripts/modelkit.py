@@ -19,6 +19,8 @@ MATS = {
     "purple": ("9A4DF0", 0.0, 0.20, 0.0, 0.35),
     "amber":  ("FFB347", 0.0, 0.30, 0.0, 1),
     "liquid": ("1C8F8C", 0.0, 0.10, 0.0, 0.45),
+    "wing":   ("BFF5E8", 0.0, 0.15, 0.0, 0.25),
+    "cable":  ("1D2227", 0.0, 0.55, 0.0, 0),
     "slime":  ("3F9A45", 0.0, 0.12, 0.0, 0.10),
     "slime2": ("6CC24A", 0.0, 0.10, 0.0, 0.15),
     "screen": ("0E3B42", 0.1, 0.20, 0.0, 0.50),
@@ -109,6 +111,21 @@ class Model:
         for p in points[1:-1]:
             self.ball(p, (r * 1.25,) * 3, mat, 1)
 
+    def tube(self, points, r, mat, sides=6):
+        """Noktaların arasından yumuşak geçen kablo ya da dirsekli boru."""
+        pts = [Vector(p) for p in points]; path = []
+        for i in range(len(pts) - 1):                       # Catmull-Rom eğrisi
+            a, b, c, d = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
+            for k in range(5):
+                t = k / 5; path.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+        path.append(pts[-1]); bm = bmesh.new(); rings = []
+        for i, p in enumerate(path):
+            f = frame(path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)], (.13, .21, .97))
+            rings.append([bm.verts.new(p + f @ Vector((math.cos(2 * math.pi * k / sides) * r, math.sin(2 * math.pi * k / sides) * r, 0))) for k in range(sides)])
+        for a, b in zip(rings, rings[1:]):
+            for k in range(sides): bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+        self._add(bm, mat, True)
+
     def ball(self, at, radii, mat, detail=2, rot=None, smooth=False, shape=None):
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=detail, radius=1)
         for v in bm.verts:
@@ -155,6 +172,13 @@ class Model:
                 nt = m.node_tree; t = nt.nodes["Bake"]; t.image = img; nt.nodes.active = t
                 nt.links.new(nt.nodes[ch].outputs[0], nt.nodes["Emit"].inputs[0])
             bpy.ops.object.bake(type="EMIT"); maps[ch] = img
+        # Normal map: yuvarlatılmış kenarlar ve malzemenin hafif kabartısı ışıkta görünsün
+        scene.cycles.samples = 12
+        img = bpy.data.images.new("Normal", size, size); img.colorspace_settings.name = "Non-Color"
+        for m in self.ob.data.materials:
+            nt = m.node_tree; nt.nodes["Bake"].image = img; nt.nodes.active = nt.nodes["Bake"]
+            nt.links.new(nt.nodes["Relief"].outputs[0], nt.nodes["Out"].inputs[0])
+        bpy.ops.object.bake(type="NORMAL"); maps["Normal"] = img
         # Unity URP: metalik R kanalında, pürüzsüzlük alfa kanalında tek dokudur
         import numpy as np
         m, s = (np.array(maps[c].pixels[:]).reshape(-1, 4) for c in ("Metal", "Smooth"))
@@ -162,7 +186,7 @@ class Model:
         out = bpy.data.images.new("MetalSmooth", size, size, alpha=True); out.colorspace_settings.name = "Non-Color"
         out.alpha_mode = "CHANNEL_PACKED"; out.pixels = m.ravel().tolist()
         folder = os.path.join(OUT, self.name); os.makedirs(folder, exist_ok=True)
-        for ch, img in (("Color", maps["Color"]), ("MetalSmooth", out), ("Glow", maps["Glow"])):
+        for ch, img in (("Color", maps["Color"]), ("MetalSmooth", out), ("Glow", maps["Glow"]), ("Normal", maps["Normal"])):
             img.filepath_raw = os.path.join(folder, f"{self.name}_{ch}.png"); img.file_format = "PNG"; img.save()
         return maps
 
@@ -223,12 +247,14 @@ def material(name, grain=1.0, seed=0.0):
     # Sade yüzey: tek renk + çok hafif, büyük ton farkı. Ayrıntıyı doku değil, şekil verir.
     base = mix(math_("MULTIPLY", step(noise(1.1), 0.5, 0.12), 0.16 if not glow else 0), rgb(color), mix(1, rgb(color), (.55, .6, .65, 1), "MULTIPLY"))
     met, rgh, shine = metal, rough, None
+    height = math_("MULTIPLY", noise(9, 3), 0.25 if name != "ground" else 0.0)    # hafif dövülmüş yüzey
     if metal and name != "ground":                                              # yukarıdan aşağı akmış soluk kir izleri
         base = mix(math_("MULTIPLY", step(noise(2.6, 3, (1, 1, 0.10)), 0.55, 0.07), 0.24), base, rgb("2E2A28"))
     if rust:                                                                    # az sayıda büyük pas lekesi, kenarı koyu
         patch = noise(1.6, 3)
         base = mix(math_("MULTIPLY", step(patch, 0.75 - rust * 0.40, 0.015), 0.75), base, rgb("5C3527"))
         r = math_("MULTIPLY", step(patch, 0.79 - rust * 0.40, 0.015), 0.9)
+        height = math_("ADD", math_("MULTIPLY", math_("SUBTRACT", 1.0, r), 0.5), math_("MULTIPLY", noise(14, 4), math_("ADD", 0.10, math_("MULTIPLY", r, 0.4))))   # boya kalkmış, pas pürüzlü
         base = mix(r, base, rgb("A85A33"))
         met = math_("SUBTRACT", metal, math_("MULTIPLY", r, metal * 0.75))
         rgh = math_("ADD", rough, math_("MULTIPLY", r, 0.25))
@@ -238,7 +264,7 @@ def material(name, grain=1.0, seed=0.0):
         L.new(bev.outputs[0], dot.inputs[0]); L.new(geo.outputs["Normal"], dot.inputs[1])
         base = mix(math_("MULTIPLY", step(math_("SUBTRACT", 1.0, dot.outputs["Value"]), 0.035, 0.02), math_("ADD", 0.12, math_("MULTIPLY", step(noise(2.4, 3), 0.50, 0.03), 0.55))), base, rgb("C9D2D0"))
     if name == "ground":
-        base, rgh, shine = ground(node, L, math_, mix, noise, step, pos, base, rough)
+        base, rgh, shine, height = ground(node, L, math_, mix, noise, step, pos, base, rough)
     if not glow: base = mix(1, base, node_rgb(node, L, shade), "MULTIPLY")
     def out(label, v):
         n = node("ShaderNodeMixRGB", name=label); n.inputs[0].default_value = 0
@@ -246,6 +272,10 @@ def material(name, grain=1.0, seed=0.0):
         else: n.inputs[1].default_value = v if isinstance(v, tuple) else (v, v, v, 1)
     out("Color", base); out("Metal", met)
     out("Smooth", math_("SUBTRACT", 1.0, rgh)); out("Glow", shine or tuple(c * glow for c in rgb(color)[:3]) + (1,))
+    round_ = node("ShaderNodeBevel", samples=6); round_.inputs["Radius"].default_value = 0.018 / grain
+    bump = node("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.45; bump.inputs["Distance"].default_value = 0.10
+    L.new(height, bump.inputs["Height"]); L.new(round_.outputs[0], bump.inputs["Normal"])
+    L.new(bump.outputs[0], node("ShaderNodeBsdfDiffuse", name="Relief").inputs["Normal"])
     node("ShaderNodeTexImage", name="Bake"); node("ShaderNodeEmission", name="Emit"); node("ShaderNodeOutputMaterial", name="Out")
     L.new(N["Emit"].outputs[0], N["Out"].inputs[0])
     return m
@@ -271,9 +301,12 @@ def ground(node, L, math_, mix, noise, step, pos, base, rough):
     flat = node("ShaderNodeVectorMath", operation="MULTIPLY"); L.new(whole.outputs[0], flat.inputs[0]); flat.inputs[1].default_value = (1, 1, 0)
     tone = node("ShaderNodeTexWhiteNoise"); L.new(flat.outputs[0], tone.inputs["Vector"])
     base = mix(math_("MULTIPLY", tone.outputs["Value"], 0.28), base, rgb("3C4750"))
+    height = math_("ADD", math_("MULTIPLY", noise(1.1, 5), 0.35), math_("MULTIPLY", noise(5, 3), 0.12))
     for v in (x, y):
         away = node("ShaderNodeMath", operation="PINGPONG"); L.new(v, away.inputs[0]); away.inputs[1].default_value = PLATE / 2
-        base = mix(math_("MULTIPLY", math_("SUBTRACT", 1.0, step(away.outputs[0], 0.045, 0.012)), 0.55), base, rgb("232A30"))
+        seam = math_("SUBTRACT", 1.0, step(away.outputs[0], 0.045, 0.03))
+        base = mix(math_("MULTIPLY", seam, 0.55), base, rgb("232A30"))
+        height = math_("MULTIPLY", height, math_("SUBTRACT", 1.0, math_("MULTIPLY", seam, 0.9)))
     stain = math_("ADD", noise(0.22, 4), math_("MULTIPLY", edge, 0.08))          # tek tük büyük pas izi, duvar dibinde biraz daha çok
     base = mix(math_("MULTIPLY", step(stain, 0.63, 0.012), 0.30), base, rgb("5C3B2E"))
     base = mix(math_("MULTIPLY", step(stain, 0.67, 0.012), 0.45), base, rgb("95583A"))
@@ -281,7 +314,8 @@ def ground(node, L, math_, mix, noise, step, pos, base, rough):
     base = mix(math_("MULTIPLY", edge, 0.45), base, rgb("262D33"))
     base = mix(math_("MULTIPLY", outer, 0.75), base, rgb("2F5A50"))
     base = mix(inner, base, rgb("3B8068"))
-    return base, math_("ADD", rough, math_("MULTIPLY", outer, 0.25)), mix(inner, (0, 0, 0, 1), rgb("0E3A30"))
+    return base, math_("ADD", rough, math_("MULTIPLY", outer, 0.25)), mix(inner, (0, 0, 0, 1), rgb("0E3A30")), \
+        math_("ADD", height, math_("MULTIPLY", outer, math_("ADD", 0.15, math_("MULTIPLY", noise(3, 4), 0.45))))
 
 
 def node_rgb(node, L, value):

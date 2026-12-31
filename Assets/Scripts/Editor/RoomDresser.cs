@@ -9,6 +9,7 @@ public static class RoomDresser
 {
     const string ChildName = "Gorsel";
     const string DecorName = "Susler";
+    static readonly string[] Solid = { "ControlDesk", "MonitorBank", "Cabinet", "MetalCrate", "Generator" };   // içinden geçilmeyen süsler
 
     // Ortalık sade kalır, süsler köşelerde ve duvar diplerinde toplanır: oda, model, odanın ortasına göre x ve z, yön (derece)
     struct Decor
@@ -25,20 +26,28 @@ public static class RoomDresser
         new(0, "MossPile", -14f, 14f, 180), new(0, "Vines", -10.5f, 14f, 180), new(0, "GlowPlant", -12.4f, 12.2f, 0), new(0, "PipeCluster", -7f, 13.7f, 180), new(0, "LeakSpot", -6.6f, 12.2f, 20),
         new(0, "MossPile", 14f, -14f, 0), new(0, "GlowPlant", 12.4f, -12.4f, 90), new(0, "Vines", 14f, -10f, 270), new(0, "Vines", 9f, 14f, 180), new(0, "Crystal", 12.6f, 12.4f, 0),
         new(0, "Barrel", -13.2f, -12.9f, 0), new(0, "Barrel", -12.3f, -13.2f, 60),
+        new(0, "PipeRun", -11.5f, 14f, 180), new(0, "PipeElbow", -2.5f, 14f, 180), new(0, "PipeRun", 3f, 14f, 180), new(0, "CableDrop", -14f, 7f, 90), new(0, "ArcPipes", -14f, -5.5f, 90),
+        new(0, "MetalCrate", -10.6f, -12.6f, 12), new(0, "MetalCrate", -8.9f, -12.9f, -8), new(0, "MetalCrate", 11.8f, 9.2f, 25), new(0, "FloorPlate", 7f, -2.5f, 30),
         // 2. oda: kontrol odası
-        new(1, "BrokenDesk", -11f, 13.2f, 180), new(1, "BrokenDesk", -7.5f, 13.2f, 180), new(1, "BrokenDesk", 8f, 13.2f, 180), new(1, "FloorGrate", 1f, 4f, 0),
+        new(1, "ControlDesk", -11.2f, 14f, 180), new(1, "ControlDesk", -8.5f, 14f, 180), new(1, "MonitorBank", -5.8f, 14f, 180), new(1, "Cabinet", -1f, 14f, 180), new(1, "Cabinet", 0.1f, 14f, 180), new(1, "ControlDesk", 8.4f, 14f, 180),
+        new(1, "MonitorBank", -14f, 9.4f, 90), new(1, "ControlDesk", -14f, 6.4f, 90), new(1, "Cabinet", -14f, -6.5f, 90), new(1, "Cabinet", -14f, -7.6f, 90),
+        new(1, "Chair", -9.6f, 11.6f, 40), new(1, "Chair", -11.2f, 6.8f, 160), new(1, "Chair", 9.8f, 11.8f, 250), new(1, "FloorPlate", 1.5f, -7f, 20), new(1, "FloorGrate", 1f, 4f, 0), new(1, "FloorGrate", -8f, -8f, 90),
         new(1, "MossPile", 14f, 14f, 270), new(1, "GlowPlant", 12.4f, 12.4f, 0), new(1, "Vines", 11f, 14f, 180), new(1, "MossPile", -14f, -14f, 90), new(1, "GlowPlant", -12.2f, -12.6f, 70), new(1, "Vines", -14f, -9f, 90), new(1, "Vines", 6f, -14f, 0),
+        new(1, "CableHang", -2.6f, 14f, 180), new(1, "CableHang", 3f, 14f, 180), new(1, "WallBox", 5.6f, 14f, 180), new(1, "PipeRun", 14f, 8f, 270), new(1, "CableDrop", 14f, -5f, 270),
         // 3. oda: numune tankları
         new(2, "MossPile", -14f, 14f, 180), new(2, "GlowPlant", -12.3f, 12.4f, 0), new(2, "Vines", -9.5f, 14f, 180), new(2, "PipeCluster", 1f, 13.7f, 180), new(2, "PipeCluster", 5f, 13.7f, 180), new(2, "LeakSpot", 3f, 12.2f, 0),
         new(2, "MossPile", 14f, -14f, 0), new(2, "GlowPlant", 12.2f, -12.2f, 40), new(2, "Vines", 9f, -14f, 0), new(2, "Vines", 14f, 9f, 270),
+        new(2, "PipeRun", -11.5f, 14f, 180), new(2, "PipeRun", -6.5f, 14f, 180), new(2, "PipeElbow", 9.5f, 14f, 180), new(2, "PipeRun", -14f, 8f, 90), new(2, "PipeElbow", 14f, -7f, 270), new(2, "FloorPlate", -9.5f, -5f, 35), new(2, "FloorPlate", 0.5f, 10.5f, -20), new(2, "WallBox", -14f, 4.5f, 90), new(2, "CableHang", -14f, -7f, 90),
         // 4. oda: ateş böcekleri
         new(3, "MossPile", -14f, 14f, 180), new(3, "Crystal", -12.4f, 12.4f, 0), new(3, "Vines", -9f, 14f, 180), new(3, "PipeCluster", 2f, 13.7f, 180), new(3, "Vines", 9f, 14f, 180),
-        new(3, "MossPile", 14f, -14f, 0), new(3, "GlowPlant", 12.4f, -12.2f, 80), new(3, "Barrel", -13.3f, -8f, 0), new(3, "Barrel", -13.3f, -7f, 40), new(3, "MossPile", -14f, -14f, 90), new(3, "GlowPlant", -12.4f, -12.2f, 0),
+        new(3, "MossPile", 14f, -14f, 0), new(3, "GlowPlant", 12.4f, -12.2f, 80), new(3, "Generator", -11.4f, -10f, 90), new(3, "WallBox", -5f, 14f, 180), new(3, "WallBox", 14f, 4f, 270), new(3, "Cabinet", 13.4f, 14f, 180), new(3, "BrokenDesk", -13.2f, 9f, 90), new(3, "Chair", -11.4f, 10.4f, 70), new(3, "FloorPlate", 5f, -1f, 15), new(3, "Vines", -14f, -5f, 90),
+        new(3, "CableDrop", -7.6f, 14f, 180), new(3, "PipeRun", 6f, 14f, 180), new(3, "PipeElbow", 11f, 14f, 180), new(3, "CableHang", -14f, 8f, 90), new(3, "CableHang", 14f, -7f, 270),
         // 5. oda: kasa
         new(4, "MossPile", -14f, 14f, 180), new(4, "GlowPlant", -12.3f, 12.3f, 0), new(4, "Vines", -9f, 14f, 180), new(4, "PipeCluster", -5f, 13.7f, 180), new(4, "Vines", 7f, 14f, 180),
-        new(4, "MossPile", 14f, -14f, 0), new(4, "Crystal", 12.4f, -12.4f, 60), new(4, "Barrel", 13.3f, 13.3f, 0), new(4, "FloorGrate", -9f, -9f, 0), new(4, "Vines", 5f, -14f, 0),
+        new(4, "MossPile", 14f, -14f, 0), new(4, "Crystal", 12.4f, -12.4f, 60), new(4, "Cabinet", 13.4f, 14f, 180), new(4, "Cabinet", 12.3f, 14f, 180), new(4, "MetalCrate", -12.9f, 5.5f, 8), new(4, "MetalCrate", -12.7f, -4.2f, -12), new(4, "FloorGrate", 3f, 4.5f, 0), new(4, "FloorPlate", 6.5f, -6f, 25), new(4, "WallBox", -14f, -10f, 90), new(4, "FloorGrate", -9f, -9f, 0), new(4, "CableDrop", -14f, -7f, 90), new(4, "CableHang", -14f, 8f, 90), new(4, "PipeRun", -11.5f, 14f, 180), new(4, "PipeElbow", -1f, 14f, 180), new(4, "CableHang", 4f, 14f, 180), new(4, "CableHang", 9f, 14f, 180), new(4, "CableDrop", 14f, 6f, 270), new(4, "Vines", 5f, -14f, 0),
     };
 
+    const float SouthDrop = 2.6f;                   // kameraya yakın güney duvarları bu kadar alçaktır, oyuncuyu kapatmaz (m)
     const float GlowScale = 1.6f;                   // köşedeki parlayan bitki ve kristallerin büyüklüğü
     const float RoomSpacing = 36f;                  // komşu odaların ortaları arası (m)
 
@@ -49,6 +58,8 @@ public static class RoomDresser
         Clear(level);
         foreach (MeshRenderer r in level.GetComponentsInChildren<MeshRenderer>(true)) Dress(r);
         AddDecor(level);
+        var surface = level.GetComponent<Unity.AI.Navigation.NavMeshSurface>();
+        surface.UpdateNavMesh(surface.navMeshData);                     // katı süsler yolu değiştirir
         EditorSceneManager.MarkSceneDirty(level.gameObject.scene);
     }
 
@@ -107,7 +118,16 @@ public static class RoomDresser
             module.localRotation = Quaternion.Euler(0f, alongZ ? 90f : 0f, 0f);
             module.localScale = new Vector3(length / count / width, size.y / height, (alongZ ? size.x : size.z) / depth);
         }
-        MakeStatic(holder);
+        if (r.name == "WallS") holder.position += Vector3.down * SouthDrop;
+        if (r.name.StartsWith("Wall")) MakeStatic(holder);
+        else AddCutaway(r, holder);                                             // iç bölme: oyuncuyu kapatınca iner
+    }
+
+    static void AddCutaway(MeshRenderer r, Transform holder)
+    {
+        WallCutaway cut = holder.gameObject.AddComponent<WallCutaway>();
+        cut.wall = r.GetComponent<Collider>();
+        cut.visual = holder;
     }
 
     // Oda zemini tek parçadır ve her odanınki kendine özgüdür (FloorRoom1-5); koridorlar ortak modeli kullanır
@@ -121,11 +141,11 @@ public static class RoomDresser
             part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // zemin kimseyi gölgelemez
     }
 
-    // Hiç kıpırdamayan parçaları Unity tek seferde çizer (static batching); kare hızı için
+    // Hiç kıpırdamayan parçalar tek seferde çizilir (static batching) ve ışıkları pişirilir (lightmap)
     static void MakeStatic(Transform holder)
     {
         foreach (Transform t in holder.GetComponentsInChildren<Transform>())
-            GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
+            GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
     }
 
     // Modeli yer tutucunun ölçüsüne getirir; gerekirse uzun kenarı uysun diye 90 derece çevirir
@@ -184,10 +204,19 @@ public static class RoomDresser
             t.position = new Vector3(d.room * RoomSpacing + d.x, 0f, d.z);
             t.rotation = Quaternion.Euler(0f, d.angle, 0f);
             if (d.model == "GlowPlant" || d.model == "Crystal") t.localScale = Vector3.one * GlowScale;
+            if (d.model == "Vines" && d.angle == 0f) t.position += Vector3.down * SouthDrop;
+            if (System.Array.IndexOf(Solid, d.model) >= 0) AddCollider(t);
             MakeStatic(t);
             if (d.model == "GlowPlant") AddLight(t, new Color(0.3f, 0.95f, 0.85f));
             if (d.model == "Crystal") AddLight(t, new Color(0.65f, 0.35f, 1f));
         }
+        CableLayer.Build(holder);
+    }
+
+    static void AddCollider(Transform t)
+    {
+        MeshFilter body = t.GetComponentInChildren<MeshFilter>();
+        body.gameObject.AddComponent<BoxCollider>();                    // boyunu ağdan alır
     }
 
     static void AddLight(Transform parent, Color color)
@@ -199,5 +228,6 @@ public static class RoomDresser
         light.color = color;
         light.intensity = 6f;
         light.range = 7f;
+        light.lightmapBakeType = LightmapBakeType.Baked;
     }
 }

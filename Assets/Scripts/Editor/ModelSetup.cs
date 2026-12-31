@@ -38,8 +38,15 @@ public static class ModelSetup
             mask.sRGBTexture = false;
             mask.SaveAndReimport();
         }
+        var normal = (TextureImporter)AssetImporter.GetAtPath($"{folder}/{name}_Normal.png");
+        if (normal != null && normal.textureType != TextureImporterType.NormalMap)
+        {
+            normal.textureType = TextureImporterType.NormalMap;
+            normal.SaveAndReimport();
+        }
         var model = (ModelImporter)AssetImporter.GetAtPath($"{folder}/{name}.fbx");
-        if (model.preserveHierarchy) return;        // daha önce ayarlanmış
+        if (model.preserveHierarchy && model.generateSecondaryUV) return;        // daha önce ayarlanmış
+        model.generateSecondaryUV = true;           // pişen ışık için ikinci UV
         model.preserveHierarchy = true;             // tek parçalı modelde de "Body" adı kalsın
         model.importAnimation = model.importCameras = model.importLights = false;
         model.animationType = ModelImporterAnimationType.None;
@@ -56,6 +63,8 @@ public static class ModelSetup
         m.SetTexture("_MetallicGlossMap", Map("MetalSmooth"));
         m.EnableKeyword("_METALLICSPECGLOSSMAP");
         m.SetFloat("_Smoothness", 1f);
+        m.SetTexture("_BumpMap", Map("Normal"));
+        m.EnableKeyword("_NORMALMAP");
         m.SetTexture("_EmissionMap", Map("Glow"));
         m.SetColor("_EmissionColor", Color.white * GlowStrength);
         m.EnableKeyword("_EMISSION");
@@ -92,7 +101,7 @@ public static class ModelSetup
 
     static Transform ParentOf(string part, Transform root)
     {
-        if (part == "Body" || part.StartsWith("Thigh")) return root;
+        if (part == "Body" || part == "LampTail" || part.StartsWith("Thigh")) return root;
         if (part.StartsWith("Calf")) return Find(root, "Thigh" + part.Substring(4));
         if (part.StartsWith("Shin")) return Find(root, "Leg" + part.Substring(4));
         return Find(root, "Body");

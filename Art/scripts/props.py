@@ -317,6 +317,131 @@ def FloorGrate(m, rnd):
     for k in range(9): m.box((.08, 1.32, .035), (-.88 + k * .22, 0, .02), "steel", None, 0)
 
 
+# ---- Borular ve kablolar: duvar y=0'da, oda -y tarafında; 5 m'lik parçalar uç uca eklenir ----
+
+@model(512, .7)
+def PipeRun(m, rnd):
+    """Duvar boyunca giden kalın ve ince boru."""
+    m.cyl((-2.5, -.34, 2.75), (2.5, -.34, 2.75), .24, .24, "copper", 12); m.cyl((-2.5, -.2, 2.2), (2.5, -.2, 2.2), .11, .11, "steel", 8)
+    for x in (-2.42, .6): m.cyl((x, -.34, 2.75), (x + .16, -.34, 2.75), .32, .32, "dark", 12, .02)
+    for x in (-1.2, 1.7): m.box((.14, .5, .1), (x, -.24, 2.46), "dark", None, .015); m.box((.14, .08, 1.0), (x, -.03, 2.5), "dark", None, .015)
+
+@model(512, .7)
+def PipeElbow(m, rnd):
+    """Duvardan inip zeminden giden, vanalı kalın boru."""
+    m.tube([(-1.6, -.4, 3.9), (-1.6, -.4, 2.6), (-1.6, -.4, 1.3), (-1.45, -.4, .7), (-.9, -.4, .42), (.2, -.4, .4), (1.6, -.4, .4)], .27, "rust", 12)
+    m.cyl((-1.6, -.4, 2.3), (-1.6, -.4, 2.48), .36, .36, "dark", 12, .02); m.cyl((1.5, -.4, .4), (1.7, -.4, .4), .38, .38, "dark", 12, .02)
+    m.tube([(1.6, -.4, .4), (2.1, -.4, .38), (2.35, -.4, .15), (2.4, -.4, -.1)], .27, "rust", 12); m.cyl((2.38, -.4, 0), (2.38, -.4, .08), .42, .42, "dark", 12)
+    ring = [(.3 + math.cos(a) * .3, -.95, .5 + math.sin(a) * .3) for a in (2 * math.pi * k / 10 for k in range(11))]
+    m.cyl((.3, -.6, .45), (.3, -.95, .5), .05, .05, "steel", 6); m.tube(ring, .045, "red", 5); m.box((.56, .05, .06), (.3, -.95, .5), "red", None, 0)
+
+@model(256, .7)
+def CableHang(m, rnd):
+    """Duvarda iki kanca arasında sarkan kablolar."""
+    for i, (sag, r, c) in enumerate(((.55, .06, "cable"), (.95, .045, "cable"), (.75, .04, "vest"))):
+        y = -.1 - i * .05; m.tube([(-2.5, y, 3.35), (-1.3, y, 3.35 - sag * .75), (0, y, 3.35 - sag), (1.3, y, 3.35 - sag * .75), (2.5, y, 3.35)], r, c)
+    for x in (-2.46, 2.46): m.box((.12, .3, .22), (x, -.14, 3.37), "steel", None, .02)
+
+@model(256, .7)
+def CableDrop(m, rnd):
+    """Duvar kutusundan inip zemine yayılan kablo demeti."""
+    m.box((.9, .3, .7), (0, -.15, 3.0), "paint", None, .03); m.box((.5, .05, .12), (0, -.31, 3.1), "amber", None, .01)
+    for k in range(5):
+        x = -.32 + k * .16; e = rnd.uniform(-1.3, 1.3)
+        m.tube([(x, -.18, 2.7), (x + rnd.uniform(-.1, .1), -.2, 1.5), (x, -.22, .4), (x + e * .2, -.55, .06), (x + e * .7, -1.3, .05), (x + e, -2.0 - rnd.uniform(0, .8), .05)], .05, "vest" if k == 3 else "cable")
+
+@model(256, .7)
+def CableFloor(m, rnd):
+    """Zeminde kıvrılarak giden 5 m'lik kablolar; iki ucunda bağlantı kutusu."""
+    for k in range(3):
+        y = -.14 + k * .14; m.tube([(-2.5, y, .05)] + [(-1.7 + i * .85, y + rnd.uniform(-.32, .32), .05 + .05 * (i % 2 and k == 1)) for i in range(5)] + [(2.5, y, .05)], .05, "vest" if k == 1 else "cable")
+    for x in (-2.5, 2.5): m.box((.3, .6, .16), (x, 0, .08), "dark", None, .03)
+
+
+# ---- Çevre objeleri: arkası duvara (y=0) dayanır, önü -y ----
+
+def screen(m, at, w, h, rnd, tilt=0.0):
+    """Çerçeveli büyük ekran: üstünde birkaç parlak çizgi ya da grafik."""
+    r = Matrix.Rotation(tilt, 3, "X"); c = Vector(at); put = lambda x, y, z: c + r @ Vector((x, y, z))
+    m.box((w, .10, h), c, "dark", r, .02); m.box((w - .12, .04, h - .12), put(0, -.05, 0), "screen", r, 0)
+    for k in range(3): l = rnd.uniform(.3, .75) * w; m.box((l, .02, .035), put(-(w - l) / 2 + .13, -.08, h * .25 - k * h * .2), "cyan", r, 0)
+
+@model(512, .8)
+def ControlDesk(m, rnd):
+    """2,6 m kontrol konsolu: eğik klavye, iki büyük ekran."""
+    m.box((2.6, .95, .15), (0, -.5, .075), "dark", None, .02); m.box((2.5, .75, .75), (0, -.45, .5), "wall", None, .03)
+    m.box((2.6, .62, .10), (0, -.72, .95), "steel", Matrix.Rotation(.3, 3, "X"), .02); m.box((2.6, .3, 1.35), (0, -.16, 1.5), "paint", None, .04)
+    for x in (-1.28, 1.28): m.box((.12, .98, 1.05), (x, -.5, .55), "rust", None, .03)
+    for x in (-.63, .63): screen(m, (x, -.34, 1.62), 1.15, .8, rnd, -.12)
+    for k in range(7): m.box((.16, .10, .05), (-.96 + k * .32, -.80, 1.0), ("amber", "cyan", "red", "cyan")[k % 4], Matrix.Rotation(.3, 3, "X"), .01)
+
+@model(512, .8)
+def MonitorBank(m, rnd):
+    """2,4 x 2,9 m ekran duvarı."""
+    m.box((2.4, .6, 2.8), (0, -.3, 1.45), "wall", None, .04); m.box((2.5, .7, .2), (0, -.35, .1), "dark", None, .03); m.box((2.5, .7, .14), (0, -.35, 2.86), "rust", None, .03)
+    for x in (-.58, .58):
+        for z in (2.2, 1.35): screen(m, (x, -.63, z), 1.05, .74, rnd)
+    m.box((2.1, .08, .4), (0, -.62, .6), "dark", None, .02)
+    for k in range(6): m.cyl((-.8 + k * .32, -.64, .6), (-.8 + k * .32, -.7, .6), .06, .05, ("cyan", "amber", "steel")[k % 3], 8)
+
+@model(512, .8)
+def Cabinet(m, rnd):
+    """0,95 m genişlikte dolap tipi sunucu."""
+    m.box((.95, .85, 2.5), (0, -.44, 1.3), "wall", None, .04); m.box((1.0, .9, .14), (0, -.45, .07), "dark", None, .02); m.box((1.0, .9, .12), (0, -.45, 2.58), "rust", None, .02)
+    m.box((.75, .05, 1.0), (0, -.88, 1.85), "dark", None, .02); m.box((.75, .05, .75), (0, -.88, .75), "steel", None, .02)
+    for k in range(4): m.box((.6, .03, .06), (0, -.91, 2.2 - k * .22), "cyan" if k % 2 == 0 else "steel", None, 0)
+    m.box((.06, .06, .3), (.28, -.92, .8), "yellow", None, .01)
+
+@model(256, 1)
+def Chair(m, rnd):
+    """Yere devrilmiş ofis sandalyesi."""
+    r = Matrix.Rotation(1.35, 3, "X") @ Matrix.Rotation(.3, 3, "Z"); o = Vector((0, 0, .32)); p = lambda *v: o + r @ (Vector(v) - Vector((0, 0, .5)))
+    m.box((.55, .52, .10), p(0, 0, .5), "rust", r, .03); m.box((.5, .09, .62), p(0, .28, .88), "rust", r, .03); m.cyl(p(0, 0, .45), p(0, 0, .12), .04, .04, "steel", 7)
+    for k in range(5): a = 2 * math.pi * k / 5; m.beam(p(0, 0, .12), p(math.cos(a) * .32, math.sin(a) * .32, .06), .06, .05, "dark", 1, .01)
+
+@model(256, .8)
+def FloorPlate(m, rnd):
+    """Yerinden çıkmış zemin levhaları."""
+    m.box((1.9, 1.3, .05), (0, 0, .07), "steel", Matrix.Rotation(.04, 3, "Y"), .012); m.box((1.3, 1.0, .05), (.9, .75, .10), "floor2", Matrix.Rotation(.5, 3, "Z") @ Matrix.Rotation(-.06, 3, "X"), .012)
+    for x in (-.8, .8):
+        for y in (-.5, .5): m.cyl((x, y, .06), (x, y, .13), .05, .045, "dark", 6)
+
+@model(512, .9)
+def MetalCrate(m, rnd):
+    """1,3 m metal kasa, çapraz kuşaklı."""
+    m.box((1.2, 1.2, 1.2), (0, 0, .65), "steel", None, .02)
+    for a in range(4):
+        r = Matrix.Rotation(math.pi / 2 * a, 3, "Z"); f = lambda x, z: r @ Vector((x, -.62, z))
+        for x in (-.57, .57): m.beam(f(x, .05), f(x, 1.25), .16, .08, "wall", 1, .015)
+        for z in (.12, 1.18): m.beam(f(-.6, z), f(.6, z), .06, .15, "wall", 1, .01)
+        m.beam(f(-.5, .2), f(.5, 1.1), .07, .13, "wall", 1, .01)
+    m.box((1.3, 1.3, .06), (0, 0, 1.28), "wall", None, .015); m.box((.4, .3, .02), (.2, -.1, 1.32), "amber", None, 0)
+
+@model(512, .8)
+def Generator(m, rnd):
+    """2,4 x 1,8 x 1,8 m jeneratör: odadaki kablolar buradan çıkar."""
+    m.box((2.4, 1.8, .2), (0, 0, .1), "dark", None, .03); m.box((2.1, 1.5, 1.2), (0, 0, .8), "rust", None, .05); m.box((2.2, 1.6, .12), (0, 0, 1.45), "steel", None, .03)
+    for x in (-.55, .55):
+        m.cyl((x, 0, 1.5), (x, 0, 1.85), .42, .38, "dark", 10, .03); m.cyl((x, 0, 1.85), (x, 0, 1.92), .24, .2, "amber", 10)
+        m.box((.85, .06, .7), (x, -.76, .8), "dark", None, .02); [m.box((.72, .06, .07), (x, -.80, .58 + k * .15), "yellow", None, 0) for k in range(4)]
+    for y in (-.45, .45): m.tube([(1.0, y, 1.0), (1.35, y, 1.0), (1.5, y, .6), (1.5, y, .05)], .1, "cable", 8)
+    m.box((.06, .7, .5), (-1.07, 0, .9), "screen", None, .01)
+
+@model(256, .9)
+def WallBox(m, rnd):
+    """Duvardaki elektrik kutuları."""
+    for x, h, c in ((-.5, 1.1, "paint"), (.45, .8, "steel")):
+        m.box((.75, .28, h), (x, -.14, 1.9), c, None, .03); m.box((.55, .04, .1), (x, -.29, 1.9 + h * .3), "amber" if x < 0 else "cyan", None, 0); m.box((.06, .06, .2), (x + .25, -.30, 1.85), "dark", None, .01)
+        m.cyl((x, -.14, 1.9 + h / 2), (x, -.14, 4), .05, .05, "cable", 7); m.cyl((x, -.14, 1.9 - h / 2), (x, -.14, 0), .05, .05, "cable", 7)
+
+@model(512, .8)
+def ArcPipes(m, rnd):
+    """Duvardan çıkıp zemine giren iki kalın kavisli boru."""
+    for x in (-.65, .65):
+        m.tube([(x, .1, 1.0), (x, -.5, 1.1), (x, -1.15, .95), (x, -1.45, .4), (x, -1.5, -.1)], .32, "rust", 12)
+        m.cyl((x, -.02, 1.02), (x, -.14, 1.04), .44, .44, "dark", 12); m.cyl((x, -1.5, 0), (x, -1.5, .1), .46, .46, "dark", 12)
+
+
 if __name__ == "__main__":
     for name in os.environ.get("MODELS", ",".join(ALL)).split(","):
         start(); ALL[name]()

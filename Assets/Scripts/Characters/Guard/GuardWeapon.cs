@@ -31,6 +31,7 @@ public class GuardWeapon
         Vector3 muzzle = shooter.position;
         muzzle.y = muzzleHeight;
         Vector3 aim = target.position + SteeringBehaviors.Flat(targetVelocity) * (distance / bulletSpeed);
+        Effects.Play("MuzzleFlash", muzzle, aim - muzzle);
         Bullet.Fire(shooter, muzzle, aim, bulletSpeed, damage);
     }
 }

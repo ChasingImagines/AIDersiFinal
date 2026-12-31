@@ -6,6 +6,9 @@ public class Bullet : MonoBehaviour
 {
     const float Size = 0.25f;               // m
     const float LifeTime = 3f;              // sn
+    const float TrailTime = 0.12f;          // arkasındaki izin süresi (sn)
+    const float HitShake = 0.2f;            // oyuncuya çarpınca kamera sarsıntısı (m)
+    const string BulletMaterial = "Effects/BulletGlow";
 
     Transform shooter;
     Vector3 velocity;
@@ -16,7 +19,9 @@ public class Bullet : MonoBehaviour
         GameObject body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         body.name = "Bullet";
         body.GetComponent<Collider>().enabled = false;      // görüş ışınlarını kesmesin
-        body.GetComponent<Renderer>().material.color = Color.red;
+        Material glow = Resources.Load<Material>(BulletMaterial);
+        body.GetComponent<Renderer>().sharedMaterial = glow;
+        AddTrail(body, glow);
         body.transform.position = from;
         body.transform.localScale = Vector3.one * Size;
 
@@ -25,6 +30,15 @@ public class Bullet : MonoBehaviour
         bullet.velocity = (target - from).normalized * speed;
         bullet.damage = damage;
         Destroy(body, LifeTime);
+    }
+
+    static void AddTrail(GameObject body, Material glow)
+    {
+        TrailRenderer trail = body.AddComponent<TrailRenderer>();
+        trail.sharedMaterial = glow;
+        trail.time = TrailTime;
+        trail.startWidth = Size * 0.7f;
+        trail.endWidth = 0f;
     }
 
     void Start() => CheckpointManager.Instance.RoomRestarted += OnRoomRestarted;
@@ -41,7 +55,12 @@ public class Bullet : MonoBehaviour
                             ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(shooter))
         {
             PlayerHealth health = hit.collider.GetComponentInParent<PlayerHealth>();
-            if (health != null) health.Damage(damage);
+            if (health != null)
+            {
+                health.Damage(damage);
+                CameraFollow.Shake(HitShake);
+            }
+            Effects.Play("Impact", hit.point, hit.normal);
             Destroy(gameObject);
             return;
         }

@@ -30,12 +30,13 @@ def technician():
         for x in (-.15, .15): m.box((.06, .385, .36), (x, 0, 1.28), "yellow", None, .01)
         m.box((.36, .18, .42), (0, .25, 1.27), "steel", None, .04); m.cyl((-.11, .30, 1.08), (-.11, .30, 1.55), .065, .065, "copper", 8, .01)
         m.cyl((.11, .30, 1.08), (.11, .30, 1.55), .065, .065, "copper", 8, .01)
+        for x in (-.31, .31): m.box((.20, .26, .10), (x, 0, 1.46), "vest", Matrix.Rotation(.35 if x > 0 else -.35, 3, "Y"), .03)      # omuzluklar: yukarıdan bakınca gövde seçilsin
         m.part("LampPack", (0, .3, 1.3)); m.box((.09, .06, .26), (0, .36, 1.32), "lamp", None, .015); m.ball((0, .28, 1.56), (.05, .05, .05), "lamp", 1)
     def head(m):
         m.box((.27, .27, .27), (0, -.01, 1.66), "skin", None, .05); m.box((.29, .10, .11), (0, -.12, 1.69), "dark", None, .025)
         for x in (-.065, .065): m.box((.10, .03, .075), (x, -.175, 1.69), "cyan", None, .015)
         m.box((.13, .09, .08), (0, -.14, 1.585), "steel", None, .02)
-        m.ball((0, 0, 1.76), (.19, .20, .15), "helmet", 2, None, False, lambda v: Vector((v.x, v.y, max(v.z, -.1)))); m.box((.34, .16, .03), (0, -.17, 1.76), "helmet", None, .01)
+        m.ball((0, 0, 1.76), (.17, .18, .13), "white", 2, None, False, lambda v: Vector((v.x, v.y, max(v.z, -.1)))); m.box((.28, .12, .03), (0, -.16, 1.76), "white", None, .01); m.box((.07, .33, .05), (0, 0, 1.875), "vest", None, .02)
         m.cyl((0, -.17, 1.83), (0, -.23, 1.83), .05, .045, "dark", 8); m.cyl((0, -.225, 1.83), (0, -.24, 1.83), .036, .033, "amber", 8)
     person("Technician", "suit", "suit2", "vest", "boot", torso, head)
 
@@ -75,7 +76,9 @@ def firefly():
     m.part("Body", (0, 0, 0)); m.ball((0, -.10, .02), (.10, .11, .10), "dark", 1); m.ball((0, -.21, .03), (.08, .07, .07), "copper", 1)
     for s in (-1, 1):
         m.ball((s * .05, -.26, .05), (.03,) * 3, "white", 1); m.beam((s * .03, -.25, .08), (s * .09, -.34, .17), .012, .012, "dark", 1, 0)
-        m.box((.30, .14, .012), (s * .21, -.03, .13), "white", Matrix.Rotation(-s * .35, 3, "Y") @ Matrix.Rotation(s * .3, 3, "Z"), 0)
+    for side, s in (("L", 1), ("R", -1)):                       # kanatlar ayrı parça: Unity'de WingFlap çırpar
+        m.part("Wing" + side, (s * .05, -.04, .11))
+        m.box((.40, .17, .012), (s * .25, -.01, .11), "wing", Matrix.Rotation(s * .25, 3, "Z"), 0, .9); m.box((.24, .12, .012), (s * .17, .12, .105), "wing", Matrix.Rotation(s * .7, 3, "Z"), 0)
     finish(m, 256)
 
 ALL = {"Technician": technician, "Thief": thief, "SupportDrone": drone, "Firefly": firefly}

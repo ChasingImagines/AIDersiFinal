@@ -9,6 +9,7 @@ public class FusePanel : MonoBehaviour, IHoldInteractable, IProgress
     public HoldTask repair = new HoldTask { duration = 3f };
     public float protectedTime = 20f;           // onarımdan sonra bu süre bozulamaz (sn)
     public Renderer body;
+    public ParticleSystem sparks;               // bozukken saçılan kıvılcımlar
     public Color workingColor = Color.green;
     public Color brokenColor = Color.red;
 
@@ -53,6 +54,7 @@ public class FusePanel : MonoBehaviour, IHoldInteractable, IProgress
         Broken = broken;
         repair.Reset();
         body.material.color = broken ? brokenColor : workingColor;
+        if (broken) sparks.Play(); else sparks.Stop();
     }
 
     void OnRoomRestarted(int room)

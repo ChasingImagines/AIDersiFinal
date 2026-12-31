@@ -20,6 +20,9 @@ public class TimedBarrier : MonoBehaviour
     public float crushMargin = 0.2f;            // oyuncunun ekseni kenara bu kadar yakınsa da ezilir (m)
     public float shakeAmount = 0.05f;           // uyarıdaki titreme (m)
 
+    public float landShake = 0.25f;             // yere vurunca kamera sarsıntısı (m)
+    public float shakeRange = 14f;              // sarsıntının hissedildiği uzaklık (m)
+
     public NavMeshObstacle obstacle;
     public Collider blocker;
     public Renderer visual;                     // presin kapladığı alan buradan ölçülür
@@ -52,7 +55,7 @@ public class TimedBarrier : MonoBehaviour
             case Phase.Falling:
                 lift = Mathf.MoveTowards(lift, 0f, fallSpeed * Time.deltaTime);
                 if (lift < passHeight && PlayerUnder()) Crush();
-                if (lift == 0f) Enter(Phase.Down);
+                if (lift == 0f) Land();
                 break;
             case Phase.Down: if (timer >= closedSeconds) Enter(Phase.Rising); break;
             case Phase.Rising:
@@ -85,6 +88,14 @@ public class TimedBarrier : MonoBehaviour
         Bounds b = visual.bounds;
         Vector3 d = CheckpointManager.Instance.health.transform.position - b.center;
         return Mathf.Abs(d.x) <= b.extents.x + crushMargin && Mathf.Abs(d.z) <= b.extents.z + crushMargin;
+    }
+
+    void Land()
+    {
+        Enter(Phase.Down);
+        Effects.Play("PressDust", groundPosition);
+        Vector3 toPlayer = CheckpointManager.Instance.health.transform.position - groundPosition;
+        if (toPlayer.magnitude < shakeRange) CameraFollow.Shake(landShake);
     }
 
     // Canın tamamı gider: oda baştan başlar

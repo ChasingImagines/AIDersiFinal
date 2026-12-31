@@ -10,6 +10,7 @@ using UnityEngine;
 public class FlockAgent : MonoBehaviour
 {
     public Color normalColor = new Color(0.3f, 1f, 0.8f);
+    public float glow = 2.5f;                   // kuyruğun parlaklığı: 1'in üstü bloom'da ışır
     public Color fleeColor = new Color(1f, 0.4f, 0.2f);  // F1 açıkken kaçan ajan bu renge döner
 
     [HideInInspector] public Flock flock;               // Flock oluştururken atar
@@ -78,7 +79,7 @@ public class FlockAgent : MonoBehaviour
     {
         if (body == null) return;
         body.GetPropertyBlock(block);
-        block.SetColor("_BaseColor", DebugView.Visible && IsFleeing ? fleeColor : normalColor);
+        block.SetColor("_BaseColor", DebugView.Visible && IsFleeing ? fleeColor * glow : normalColor * glow);
         body.SetPropertyBlock(block);
     }
 }
