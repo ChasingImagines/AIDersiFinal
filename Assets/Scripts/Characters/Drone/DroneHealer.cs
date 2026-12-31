@@ -13,7 +13,7 @@ public class DroneHealer
     public float maxRate = 10f;                     // ihtiyaç 100 iken
     public float battery = 80f;                     // oda başına basabileceği toplam can
 
-    public float Charge { get; private set; }       // kalan batarya
+    public float Charge { get; private set; }       // kalan ilk yardım (can)
     public bool Active { get; private set; }
 
     float pending;                                  // birikmiş, henüz verilmemiş küsurat

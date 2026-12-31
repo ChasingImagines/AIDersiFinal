@@ -34,7 +34,7 @@ public class PlayerHud : MonoBehaviour
         DroneHealer healer = drone.healer;
         Color life = Color.Lerp(lowHealthColor, healthColor, health.Normalized);
         DrawRow(0, "CAN", health.Normalized, life, health.Current.ToString());
-        DrawRow(1, "DRON ŞARJI", healer.Charge / healer.battery, Ui.Accent, ChargeText(healer));
+        DrawRow(1, "İLK YARDIM", healer.Charge / healer.battery, Ui.Accent, ChargeText(healer));
         DrawRow(2, "SES", noise.CurrentRadius / noise.sprintRadius, noiseColor, NoiseText);
     }
 
@@ -47,7 +47,7 @@ public class PlayerHud : MonoBehaviour
         Ui.Text(new Rect(Ui.Margin + 272f, y, panelSize.x - 276f, rowHeight), text, 17, Color.white);
     }
 
-    // Şarj, dronun oyuncuya bu odada daha ne kadar can basabileceğidir
+    // İlk yardım, dronun oyuncuya bu odada daha ne kadar can basabileceğidir; bitince dron çalışmaya devam eder
     static string ChargeText(DroneHealer healer) =>
         healer.Active ? "can basıyor" : healer.Charge <= 0f ? "bitti" : $"{healer.Charge:0} can";
 

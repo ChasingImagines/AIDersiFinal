@@ -101,7 +101,7 @@ public class SupportDrone : MonoBehaviour, IInteractable
         root.Tick();
         healer.Tick(health, Need, Time.fixedDeltaTime);
         if (healer.Active) View.Add("Can basıyorum");
-        View.Show($"{TreePath}\nihtiyaç {Need.Value:0}, batarya {healer.Charge:0}");
+        View.Show($"{TreePath}\nihtiyaç {Need.Value:0}, ilk yardım {healer.Charge:0}");
     }
 
     void UpdateNeed()
