@@ -36,9 +36,11 @@ public static class RoomLighting
         for (int i = 0; i < 4; i++) Lamp(root, (i + 0.5f) * RoomSpacing, 0f, i == 0 ? Red : Warm, 0.6f, i == 2, false);      // koridorlar
 
         // Oda 1: zehirli sızıntı
-        Glow(root, new Vector3(0f, 1.2f, -8f), Green, 14f, 11f);
+        Glow(root, new Vector3(0f, 1.2f, -8f), Green, 7f, 11f);
         Spawn("ToxicFumes", root, new Vector3(0f, 0.3f, -8f));
-        Spawn("ToxicBubbles", root, new Vector3(0f, 0.1f, -8f));
+        Spawn("AcidBubbles", root, new Vector3(0f, 0.03f, -8f));
+        Spawn("AcidDrops", root, new Vector3(0f, 0.1f, -8f));
+        Spawn("AcidPour", root, new Vector3(-6.5f, 0.2f, -7.6f));      // patlak borunun ağzı
         // Oda 2 ve 5: dönen kırmızı alarm
         Beacon(root, new Vector3(36f, 3.6f, 13f));
         Beacon(root, new Vector3(152f, 3.4f, 3.5f));

@@ -12,6 +12,7 @@ public static class ModelSetup
     public const string PrefabFolder = "Assets/Prefabs/Models";
     const string LampPath = "Assets/Materials/Lamp.mat";
     const float GlowStrength = 2.5f;
+    const float PoolGlow = 0.25f;            // asit havuzu geniş: tam parlarsa üstündeki kabarcık ve duman görünmez
     static readonly string[] OwnPrefab = { "GuardRobot", "LabCreature" };   // bacak dizilimi özel olduğundan prefab'ları Assets/Prefabs'ta elle kurulu
 
     [MenuItem("Last Shift/Modelleri hazırla")]
@@ -72,7 +73,7 @@ public static class ModelSetup
         m.SetTexture("_BumpMap", Map("Normal"));
         m.EnableKeyword("_NORMALMAP");
         m.SetTexture("_EmissionMap", Map("Glow"));
-        m.SetColor("_EmissionColor", Color.white * GlowStrength);
+        m.SetColor("_EmissionColor", Color.white * (name == "LeakPool" ? PoolGlow : GlowStrength));
         m.EnableKeyword("_EMISSION");
         m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;   // None olursa Unity parlamayı kapatır
         EditorUtility.SetDirty(m);

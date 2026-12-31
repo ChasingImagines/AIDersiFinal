@@ -30,11 +30,16 @@ public static class EffectSetup
         Ambient("Mist", smoke, new Color(0.45f, 0.7f, 0.72f, 0.07f), 12f, 6f, 0.25f, 2.2f, 0f, new Vector3(24f, 0.3f, 24f));
         Ambient("Spores", add, new Color(0.35f, 1f, 0.8f, 0.9f), 5f, 0.08f, 0.35f, 7f, -0.01f, new Vector3(4f, 1f, 4f));
         Ambient("CrystalMotes", add, new Color(0.75f, 0.4f, 1f, 0.9f), 4f, 0.08f, 0.4f, 7f, -0.02f, new Vector3(2f, 0.6f, 2f));
-        Ambient("ToxicFumes", smoke, new Color(0.45f, 0.9f, 0.3f, 0.10f), 5f, 2.6f, 0.4f, 5f, -0.02f, new Vector3(10f, 0.2f, 6f));
-        Ambient("ToxicBubbles", add, new Color(0.6f, 1f, 0.3f, 0.8f), 1.6f, 0.14f, 0.7f, 9f, -0.03f, new Vector3(9f, 0.1f, 5f));
+        Ambient("ToxicFumes", smoke, new Color(0.7f, 1f, 0.45f, 0.32f), 4.5f, 2.4f, 0.4f, 11f, -0.025f, new Vector3(9f, 0.2f, 5f));
         Ambient("CoreMotes", add, new Color(0.3f, 0.95f, 1f, 1f), 1.8f, 0.10f, 0.9f, 22f, -0.05f, new Vector3(1f, 0.8f, 1f));
         Jet("Steam", smoke, new Color(0.8f, 0.9f, 0.92f, 0.16f), 1.8f, 0.9f, 1.6f, 14f, -0.05f, 14f);
         Jet("PanelSparks", add, new Color(1f, 0.65f, 0.2f, 1f), 0.6f, 0.07f, 4f, 40f, 1.2f, 45f);
+
+        // Asit: ad, ömür, boy, hız, saniyedeki sayı, yerçekimi, çıktığı alan, yön, ömür boyunca boy
+        Vector3 pool = new Vector3(8.5f, 4.5f, 0.05f), up = new Vector3(-90f, 0f, 0f);
+        Liquid("AcidBubbles", 1.8f, 0.42f, 0.03f, 24f, 0f, pool, up, new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.9f, 1f), new Keyframe(1f, 0f)));   // kabarır, patlar
+        Liquid("AcidDrops", 0.8f, 0.12f, 4f, 22f, 1f, pool, up, AnimationCurve.Constant(0f, 1f, 1f));
+        Liquid("AcidPour", 0.55f, 0.17f, 2.8f, 90f, 1f, Vector3.one * 0.12f, new Vector3(-20f, 90f, 0f), AnimationCurve.Constant(0f, 1f, 1f));
 
         // Tek seferlik: ad, renk, ömür, boy, hız, toplam sayı, yerçekimi, saçılma açısı, ışık
         Burst("MuzzleFlash", add, new Color(1f, 0.55f, 0.2f, 1f), 0.09f, 0.5f, 3f, 8, 0f, 18f, 30f);
@@ -58,6 +63,21 @@ public static class EffectSetup
         if (!Create(AmbientFolder, name, m, color, life, size, speed, gravity, out ParticleSystem p)) return;
         var emission = p.emission; emission.rateOverTime = rate;
         Cone(p, angle);
+        Save(p, AmbientFolder, name);
+    }
+
+    // Sıvı damlaları: yumuşak nokta yerine küçük küreler, ışığı ve gölgeyi alır
+    static void Liquid(string name, float life, float size, float speed, float rate, float gravity, Vector3 box, Vector3 direction, AnimationCurve scale)
+    {
+        if (!Create(AmbientFolder, name, AcidMaterial(), Color.white, life, size, speed, gravity, out ParticleSystem p)) return;
+        var emission = p.emission; emission.rateOverTime = rate;
+        var shape = p.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = box; shape.rotation = direction;
+        shape.randomDirectionAmount = 0.1f;
+        var main = p.main; main.prewarm = true;
+        var grow = p.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1f, scale);
+        var view = p.GetComponent<ParticleSystemRenderer>();
+        view.renderMode = ParticleSystemRenderMode.Mesh;
+        view.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
         Save(p, AmbientFolder, name);
     }
 
@@ -139,6 +159,21 @@ public static class EffectSetup
         m.SetOverrideTag("RenderType", "Transparent");
         m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         m.SetColor("_BaseColor", glow ? Color.white * 2.5f : Color.white);      // 1'in üstü: bloom'da parlar
+        AssetDatabase.CreateAsset(m, path);
+        return m;
+    }
+
+    static Material AcidMaterial()
+    {
+        const string path = "Assets/Materials/Acid.mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null) return m;
+        m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        m.SetColor("_BaseColor", new Color(0.35f, 0.85f, 0.12f));
+        m.SetFloat("_Smoothness", 0.9f);                                        // ıslak parlaklık
+        m.SetColor("_EmissionColor", new Color(0.12f, 0.35f, 0.03f));
+        m.EnableKeyword("_EMISSION");
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         AssetDatabase.CreateAsset(m, path);
         return m;
     }
